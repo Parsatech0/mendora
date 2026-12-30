@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mendora — تشخیص و ممیزی پروژه با MCP</title>
+  <meta name="description" content="Mendora — سرور MCP سبک، محلی و دوزبانه برای اسکن پروژه، تشخیص مشکلات، ممیزی امنیتی و گزارش مارک‌داون. نسخه دسکتاپ برای ویندوز، مک و لینوکس." />
+  <meta property="og:title" content="Mendora — تشخیص و ممیزی پروژه با MCP" />
+  <meta property="og:description" content="سرور MCP سبک، محلی و دوزبانه برای اسکن پروژه، تشخیص، ممیزی امنیتی و گزارش. اپ دسکتاپ برای ویندوز، مک و لینوکس." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://parsatech0.github.io/mendora/" />
+  <meta property="og:image" content="https://parsatech0.github.io/mendora/assets/icon.png" />
+  <meta name="theme-color" content="#050d12" />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Preloader -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="pl-box">
+      <div class="pl-logo">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M14 46V20l18 15 18-15v26" fill="none" stroke="#F2F7F5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="35" r="4" fill="#F4B740"/></svg>
+      </div>
+      <div class="pl-name">Mendora</div>
+      <div class="pl-bar"><i></i></div>
+    </div>
+  </div>
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+  <!-- ================= Header ================= -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#home" class="brand" aria-label="Mendora">
+        <span class="brand-logo">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M14 46V20l18 15 18-15v26" fill="none" stroke="#F2F7F5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="35" r="4" fill="#F4B740"/></svg>
+        </span>
+        <span>Mendora</span>
+        <small>MCP</small>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Main navigation">
+        <a href="#home" class="active" data-i18n="nav.home">خانه</a>
+        <a href="#features" data-i18n="nav.features">امکانات</a>
+        <a href="#how" data-i18n="nav.how">نحوه کار</a>
+        <a href="#tools" data-i18n="nav.tools">ابزارها</a>
+        <a href="#download" data-i18n="nav.download">دانلود</a>
+        <a href="#faq" data-i18n="nav.faq">سوالات</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="Language / زبان">
+          <button type="button" data-lang="fa" class="active">FA</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button type="button" class="icon-btn" id="themeToggle" data-i18n-title="theme.toggle" title="تغییر تم" aria-label="Toggle theme">
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a class="btn btn-ghost btn-sm gh-hide-mobile" href="https://github.com/Parsatech0/mendora" target="_blank" rel="noopener" data-i18n="nav.star">ستاره در گیت‌هاب</a>
+        <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= Hero ================= -->
+    <section class="hero" id="home">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="blob blob-a"></div>
+        <div class="blob blob-b"></div>
+        <div class="blob blob-c"></div>
+        <canvas id="sparkCanvas"></canvas>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow rise" style="--d:.05s"><span class="live-dot"></span><span data-i18n="hero.eyebrow">بومی MCP • کاملاً محلی • دوزبانه EN/FA</span></span>
+          <h1 class="rise" style="--d:.15s">
+            <span data-i18n="hero.title1">پروژه‌ات را</span>
+            <span class="typed-line"><span class="typed-wrap"><span class="grad-text" id="typed"></span><span class="caret"></span></span></span>
+          </h1>
+          <p class="hero-sub rise" style="--d:.25s" data-i18n="hero.sub">یک سرور MCP سبک، بدون وابستگی و کاملاً محلی که پروژه‌ات را اسکن می‌کند، خطاهای واقعی را پیدا می‌کند، اسرار را ممیزی می‌کند و گزارش مارک‌داون دوزبانه می‌سازد — بدون اینکه حتی یک فایل پروژه را تغییر دهد.</p>
+
+          <div class="hero-cta rise" style="--d:.35s">
+            <a href="#download" class="btn btn-primary magnetic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+              <span data-i18n="hero.ctaDownload">دانلود اپ دسکتاپ</span>
+            </a>
+            <a href="https://github.com/Parsatech0/mendora" target="_blank" rel="noopener" class="btn btn-ghost magnetic" id="heroStarBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <span data-i18n="hero.ctaStar">ستاره در گیت‌هاب</span>
+            </a>
+            <span class="stars-badge" id="starsBadge" hidden>
+              <span class="star-ico">★</span><b id="starCount">0</b>
+              <span data-i18n="hero.starsLabel">ستاره</span>
+            </span>
+          </div>
+
+          <div class="hero-chips rise" style="--d:.45s">
+            <span class="chip"><b>4</b><span data-i18n="hero.chip1">ابزار MCP</span></span>
+            <span class="chip"><b>0</b><span data-i18n="hero.chip2">وابستگی</span></span>
+            <span class="chip"><b>100%</b><span data-i18n="hero.chip3">محلی و فقط‌خواندنی</span></span>
+            <span class="chip"><b>EN / FA</b><span data-i18n="hero.chip4">خروجی دوزبانه</span></span>
+          </div>
+        </div>
+
+        <div class="hero-visual rise" style="--d:.3s">
+          <div class="visual-glow" aria-hidden="true"></div>
+          <div class="sparkle sp-1" aria-hidden="true">✦</div>
+          <div class="sparkle sp-2" aria-hidden="true">✦</div>
+          <div class="sparkle sp-3" aria-hidden="true">✦</div>
+
+          <div class="terminal" id="terminal" aria-label="Mendora MCP terminal demo">
+            <div class="term-bar">
+              <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+              <span class="term-title">mendora-mcp — stdio</span>
+            </div>
+            <div class="term-body" id="termBody"></div>
+          </div>
+
+          <div class="float-chip fc-1"><span class="fc-ico">⌕</span><span class="mono">mendora_scan_project</span></div>
+          <div class="float-chip fc-2"><span class="fc-ico">⛨</span><span data-i18n="hero.fc2">ممیزی امنیتی</span></div>
+          <div class="float-chip fc-3"><span class="fc-ico">✓</span><span data-i18n="hero.fc3">فقط‌خواندنی</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Stats + marquee ================= -->
+    <section class="stats-wrap" aria-label="Stats">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-card reveal" style="--d:.02s">
+            <div class="stat-num grad-text" data-count="4">4</div>
+            <div class="stat-lbl" data-i18n="stats.tools">ابزار MCP</div>
+          </div>
+          <div class="stat-card reveal" style="--d:.08s">
+            <div class="stat-num grad-text" data-count="2">2</div>
+            <div class="stat-lbl" data-i18n="stats.resources">منبع و ۲ پرامپت</div>
+          </div>
+          <div class="stat-card reveal" style="--d:.14s">
+            <div class="stat-num grad-text" data-count="3">3</div>
+            <div class="stat-lbl" data-i18n="stats.os">سیستم‌عامل با نصب‌کننده</div>
+          </div>
+          <div class="stat-card reveal" style="--d:.2s">
+            <div class="stat-num grad-text"><span data-count="100">100</span>٪</div>
+            <div class="stat-lbl" data-i18n="stats.local">محلی، بدون ارسال داده</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="marquee" id="marquee">
+          <div class="marquee-group">
+            <span><i></i>mendora_scan_project</span>
+            <span><i></i>mendora_collect_diagnostics</span>
+            <span><i></i>mendora_security_audit</span>
+            <span><i></i>mendora_generate_report</span>
+            <span><i></i>STDIO</span>
+            <span><i></i>read-only</span>
+            <span><i></i>zero-dependency</span>
+            <span><i></i>EN / FA</span>
+            <span><i></i>Windows</span>
+            <span><i></i>macOS</span>
+            <span><i></i>Linux</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Features ================= -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow" data-i18n="features.eyebrow">چرا مندورا؟</span>
+          <h2 class="section-title"><span data-i18n="features.title1">ابزار واقعی، امنیت واقعی —</span> <span class="grad-text" data-i18n="features.title2">نه یک چت‌بات</span></h2>
+          <p class="section-sub" data-i18n="features.sub">سرور MCP مندورا کارهای مشخصی را انجام می‌دهد: می‌خواند، تحلیل می‌کند و گزارش می‌دهد. هیچ چیز الکی «تعمیر شده» اعلام نمی‌شود.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card reveal tilt" style="--d:.02s">
+            <div class="feature-ico">🔌</div>
+            <h3 data-i18n="feature1.title">بومی MCP</h3>
+            <p data-i18n="feature1.desc">۴ ابزار، ۲ منبع و ۲ پرامپت روی STDIO. در OpenCode، Claude Desktop، Cursor و هر کلاینت MCP دیگری کار می‌کند.</p>
+            <span class="feature-tag">STDIO · JSON-RPC</span>
+          </article>
+
+          <article class="feature-card reveal tilt" style="--d:.08s">
+            <div class="feature-ico">🛡️</div>
+            <h3 data-i18n="feature2.title">فقط‌خواندنی و امن</h3>
+            <p data-i18n="feature2.desc">سرور هیچ فایلی از پروژه را تغییر نمی‌دهد. همه مسیرها به فضای کاری محدودند و شواهد اسرار پیش از نمایش پاک‌سازی می‌شوند.</p>
+            <span class="feature-tag">READ-ONLY</span>
+          </article>
+
+          <article class="feature-card reveal tilt" style="--d:.14s">
+            <div class="feature-ico">⚡</div>
+            <h3 data-i18n="feature3.title">بدون هیچ وابستگی</h3>
+            <p data-i18n="feature3.desc">یک فایل Node.js خالص؛ نه npm install، نه بیلد سنگین. کافی است node را اجرا کنید و سرور بالا می‌آید.</p>
+            <span class="feature-tag">node server/mendora-mcp.mjs</span>
+          </article>
+
+          <article class="feature-card reveal tilt" style="--d:.2s">
+            <div class="feature-ico">🌐</div>
+            <h3 data-i18n="feature4.title">دوزبانه واقعی EN / FA</h3>
+            <p data-i18n="feature4.desc">گزارش‌ها، پرامپت‌ها، خروجی‌ها و رابط کاربری همگی به انگلیسی و فارسی با پشتیبانی کامل RTL هستند.</p>
+            <span class="feature-tag">EN · FA · RTL</span>
+          </article>
+
+          <article class="feature-card reveal tilt" style="--d:.26s">
+            <div class="feature-ico">🔎</div>
+            <h3 data-i18n="feature5.title">ممیزی امنیتی</h3>
+            <p data-i18n="feature5.desc">کشف کلیدها و توکن‌های هاردکدشده، فایل‌های env. و کلید، و الگوهای پرخطر مثل eval و new Function — همراه با گزارش پاک‌سازی‌شده.</p>
+            <span class="feature-tag">SECRETS · .env · eval</span>
+          </article>
+
+          <article class="feature-card reveal tilt" style="--d:.32s">
+            <div class="feature-ico">💻</div>
+            <h3 data-i18n="feature6.title">اپ دسکتاپ سه‌سیستم‌عاملی</h3>
+            <p data-i18n="feature6.desc">نصب‌کننده ویندوز (exe.)، مک (dmg.) و لینوکس (AppImage / deb / rpm) که سرور را همراه خود دارد و با یک کلیک اجرا می‌شود.</p>
+            <span class="feature-tag">Windows · macOS · Linux</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= How it works ================= -->
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow" data-i18n="how.eyebrow">نحوه کار</span>
+          <h2 class="section-title"><span data-i18n="how.title1">از پوشه پروژه تا</span> <span class="grad-text" data-i18n="how.title2">گزارش کامل</span></h2>
+          <p class="section-sub" data-i18n="how.sub">چهار قدم ساده در مرورگر کار نمی‌کند — همه‌چیز روی سیستم خودت و از طریق MCP یا اپ دسکتاپ اجرا می‌شود.</p>
+        </div>
+
+        <div class="how-wrap">
+          <div class="steps">
+            <div class="step-card reveal" style="--d:.02s">
+              <div class="step-num">۱</div>
+              <div class="step-body">
+                <h3 data-i18n="step1.title">پوشه پروژه را بده</h3>
+                <p data-i18n="step1.desc">در اپ دسکتاپ پوشه را انتخاب کن یا در کلاینت MCP متغیر <code>MENDORA_WORKSPACE</code> را تنظیم کن.</p>
+              </div>
+            </div>
+            <div class="step-card reveal" style="--d:.08s">
+              <div class="step-num">۲</div>
+              <div class="step-body">
+                <h3 data-i18n="step2.title">اسکن و تشخیص</h3>
+                <p data-i18n="step2.desc">زبان‌ها، فایل‌ها، خطوط، وضعیت گیت، اسکریپت‌ها، اعتبار <code>package.json</code>، خطاهای نحوی JS و نشانه‌های TODO پیدا می‌شوند.</p>
+              </div>
+            </div>
+            <div class="step-card reveal" style="--d:.14s">
+              <div class="step-num">۳</div>
+              <div class="step-body">
+                <h3 data-i18n="step3.title">ممیزی امنیتی</h3>
+                <p data-i18n="step3.desc">کلیدها و توکن‌های هاردکدشده، فایل‌های <code>.env</code> و کلید، و الگوهای پرخطر مثل <code>eval</code> با شدت مشخص گزارش می‌شوند.</p>
+              </div>
+            </div>
+            <div class="step-card reveal" style="--d:.2s">
+              <div class="step-num">۴</div>
+              <div class="step-body">
+                <h3 data-i18n="step4.title">گزارش دوزبانه</h3>
+                <p data-i18n="step4.desc">گزارش مارک‌داون به فارسی یا انگلیسی در <code>~/.mendora/reports/latest.md</code> ذخیره و در اپ دسکتاپ نمایش داده می‌شود.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="code-card reveal" style="--d:.1s">
+            <div class="code-tabs" role="tablist">
+              <button type="button" class="code-tab active" data-pane="pane-config" role="tab">MCP Config</button>
+              <button type="button" class="code-tab" data-pane="pane-cli" role="tab">CLI</button>
+              <button type="button" class="copy-btn" id="copyCodeBtn">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                <span data-i18n="code.copy">کپی</span>
+              </button>
+            </div>
+            <div class="code-pane active" id="pane-config" role="tabpanel">
+<span class="c">// opencode.json (or any MCP client config)</span>
+{
+  <span class="k">"mcp"</span>: {
+    <span class="k">"mendora"</span>: {
+      <span class="k">"type"</span>: <span class="s">"local"</span>,
+      <span class="k">"command"</span>: [<span class="s">"node"</span>, <span class="s">"/absolute/path/to/Mendora/server/mendora-mcp.mjs"</span>],
+      <span class="k">"environment"</span>: {
+        <span class="k">"MENDORA_WORKSPACE"</span>: <span class="s">"/absolute/path/to/your/project"</span>,
+        <span class="k">"MENDORA_LANG"</span>: <span class="s">"fa"</span>,
+        <span class="k">"MENDORA_HOME"</span>: <span class="s">"~/.mendora"</span>
+      }
+    }
+  }
+}</div>
+            <div class="code-pane" id="pane-cli" role="tabpanel">
+<span class="c"># one-shot commands (no install required)</span>
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--scan</span> .
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--diagnose</span> .
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--audit</span> .
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--report</span> . <span class="k">--lang</span> fa
+
+<span class="c"># or start the MCP server over STDIO</span>
+<span class="f">node</span> server/mendora-mcp.mjs</div>
+            <div class="code-note">
+              <span>💡</span>
+              <span data-i18n="code.note">مسیر سرور را با مسیر واقعی پوشه Mendora جایگزین کن. همین سرور داخل نصب‌کننده دسکتاپ هم قرار دارد.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Tools ================= -->
+    <section class="section" id="tools">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow" data-i18n="tools.eyebrow">سطح MCP</span>
+          <h2 class="section-title"><span data-i18n="tools.title1">ابزارهایی که کلاینت تو</span> <span class="grad-text" data-i18n="tools.title2">می‌بیند</span></h2>
+          <p class="section-sub" data-i18n="tools.sub">هر ابزار ورودی ساده‌ای دارد و خروجی ساخت‌یافته JSON برمی‌گرداند. همه آن‌ها فقط‌خواندنی هستند.</p>
+        </div>
+
+        <div class="tools-table-wrap reveal">
+          <table class="tools-table">
+            <thead>
+              <tr>
+                <th data-i18n="tools.thName">ابزار</th>
+                <th data-i18n="tools.thDesc">کار</th>
+                <th data-i18n="tools.thAccess">دسترسی</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Tool"><span class="tool-name">mendora_scan_project</span></td>
+                <td data-label="Description" data-i18n="tool1.desc">اسکن پروژه: زبان‌ها، تعداد فایل و خط، وضعیت گیت، مدیر بسته، اسکریپت‌ها و وابستگی‌ها.</td>
+                <td data-label="Access"><span class="badge badge-green" data-i18n="tools.readonly">فقط‌خواندنی</span></td>
+              </tr>
+              <tr>
+                <td data-label="Tool"><span class="tool-name">mendora_collect_diagnostics</span></td>
+                <td data-label="Description" data-i18n="tool2.desc">اعتبار package.json، نبود README یا gitignore.، خطاهای نحوی فایل‌های JS و نشانه‌های TODO/FIXME.</td>
+                <td data-label="Access"><span class="badge badge-green" data-i18n="tools.readonly">فقط‌خواندنی</span></td>
+              </tr>
+              <tr>
+                <td data-label="Tool"><span class="tool-name">mendora_security_audit</span></td>
+                <td data-label="Description" data-i18n="tool3.desc">کشف اسرار هاردکدشده، فایل‌های env. و کلید و الگوهای پرخطر؛ شواهد پاک‌سازی می‌شوند.</td>
+                <td data-label="Access"><span class="badge badge-green" data-i18n="tools.readonly">فقط‌خواندنی</span></td>
+              </tr>
+              <tr>
+                <td data-label="Tool"><span class="tool-name">mendora_generate_report</span></td>
+                <td data-label="Description" data-i18n="tool4.desc">اجرای کامل اسکن + تشخیص + ممیزی و ذخیره گزارش مارک‌داون دوزبانه در ~/.mendora/reports.</td>
+                <td data-label="Access"><span class="badge badge-amber" data-i18n="tools.writesReport">فقط گزارش محلی</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Download ================= -->
+    <section class="section download-section" id="download">
+      <div class="container">
+        <div class="download-box reveal">
+          <span class="section-eyebrow" data-i18n="dl.eyebrow">اپ دسکتاپ</span>
+          <h2 class="section-title"><span data-i18n="dl.title1">روی هر سیستمی که هستی،</span> <span class="grad-text" data-i18n="dl.title2">نصبش کن</span></h2>
+          <p class="section-sub" data-i18n="dl.sub">هر سه نسخه سرور MCP را همراه دارند و از GitHub Releases دانلود می‌شوند.</p>
+
+          <div class="os-grid">
+            <div class="os-card reveal" data-os="win" style="--d:.04s">
+              <span class="badge badge-green os-badge" data-i18n="dl.yourOs" hidden>سیستم شما</span>
+              <div class="os-head">
+                <div class="os-ico">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5L10.5 4.5v6.7H3V5.5zm8.5-1.1L21 3v8.2h-9.5V4.4zM3 12.2h7.5v6.7L3 17.9v-5.7zm8.5 0H21V21l-9.5-1.4v-7.4z"/></svg>
+                </div>
+                <div>
+                  <div class="os-name">Windows</div>
+                  <div class="os-ext">Setup .exe · .zip · x64</div>
+                </div>
+              </div>
+              <p data-i18n="dl.win.desc">نصب‌کننده استاندارد ویندوز با ساخت میان‌بر دسکتاپ و منوی استارت، به‌همراه نسخه پرتابل ZIP.</p>
+              <a class="btn btn-primary btn-sm" href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener" data-i18n="dl.win.btn">دانلود برای ویندوز</a>
+            </div>
+
+            <div class="os-card reveal" data-os="mac" style="--d:.1s">
+              <span class="badge badge-green os-badge" data-i18n="dl.yourOs" hidden>سیستم شما</span>
+              <div class="os-head">
+                <div class="os-ico">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-1-2.5-3.9zM14 4.9c.7-.8 1.1-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>
+                </div>
+                <div>
+                  <div class="os-name">macOS</div>
+                  <div class="os-ext">.dmg · .zip · Intel &amp; Apple Silicon</div>
+                </div>
+              </div>
+              <p data-i18n="dl.mac.desc">دیسک‌ایمیج DMG برای مک با پردازنده Intel و Apple Silicon (arm64)، به‌همراه نسخه ZIP.</p>
+              <a class="btn btn-primary btn-sm" href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener" data-i18n="dl.mac.btn">دانلود برای مک</a>
+            </div>
+
+            <div class="os-card reveal" data-os="linux" style="--d:.16s">
+              <span class="badge badge-green os-badge" data-i18n="dl.yourOs" hidden>سیستم شما</span>
+              <div class="os-head">
+                <div class="os-ico">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c-2.2 0-3.6 1.7-3.6 3.9 0 1.4.4 2.4.4 3.4 0 .7-.8 1.8-1.7 3.2C6 14.4 5 15.7 5 17.2c0 .9.4 1.5 1 1.8-.6.5-1 1.2-1 2 0 1 1.5 1.6 3 1.2.9.5 2.2.8 4 .8s3.1-.3 4-.8c1.5.4 3-.2 3-1.2 0-.8-.4-1.5-1-2 .6-.3 1-.9 1-1.8 0-1.5-1-2.8-2.1-4.7-.9-1.4-1.7-2.5-1.7-3.2 0-1 .4-2 .4-3.4C16.6 3.7 15.2 2 12 2zm-2.3 4.2c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9zm4.6 0c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9zM12 9.5c.9 0 1.8.4 2.3 1.1-.2.8-1.1 1.5-2.3 1.5s-2.1-.7-2.3-1.5c.5-.7 1.4-1.1 2.3-1.1z"/></svg>
+                </div>
+                <div>
+                  <div class="os-name">Linux</div>
+                  <div class="os-ext">.AppImage · .deb · .rpm · x64</div>
+                </div>
+              </div>
+              <p data-i18n="dl.linux.desc">فایل اجرایی AppImage برای همه توزیع‌ها، به‌همراه بسته‌های deb. برای اوبونتو/دبیان و rpm. برای فدورا/ردهت.</p>
+              <a class="btn btn-primary btn-sm" href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener" data-i18n="dl.linux.btn">دانلود برای لینوکس</a>
+            </div>
+          </div>
+
+          <p class="dl-note" data-i18n-html="dl.note">نصب‌کننده‌ها امضای تجاری ندارند؛ در ویندوز اگر SmartScreen هشدار داد <b>More info → Run anyway</b> و در مک کلیک راست → <b>Open</b> را بزنید. همه فایل‌ها در صفحه <a href="https://github.com/Parsatech0/mendora/releases" target="_blank" rel="noopener">Releases</a> موجودند.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow" data-i18n="faq.eyebrow">سوالات پرتکرار</span>
+          <h2 class="section-title"><span data-i18n="faq.title1">هر چیزی که</span> <span class="grad-text" data-i18n="faq.title2">باید بدانی</span></h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item reveal">
+            <button type="button" class="faq-q"><span data-i18n="faq1.q">آیا مندورا فایل‌های پروژه را تغییر می‌دهد؟</span><span class="plus">+</span></button>
+            <div class="faq-a"><p data-i18n="faq1.a">خیر. نسخه فعلی کاملاً فقط‌خواندنی است: فقط می‌خواند، تحلیل می‌کند و در پوشه ~/.mendora گزارش ذخیره می‌کند. هیچ فایلی در پروژه شما نوشته، حذف یا بازنویسی نمی‌شود.</p></div>
+          </div>
+          <div class="faq-item reveal">
+            <button type="button" class="faq-q"><span data-i18n="faq2.q">چطور به کلاینت MCP وصلش کنم؟</span><span class="plus">+</span></button>
+            <div class="faq-a"><p data-i18n="faq2.a">در تنظیمات MCP کلاینت (مثل opencode.json، Claude Desktop یا Cursor) یک سرور local با دستور node و مسیر server/mendora-mcp.mjs اضافه کنید و متغیر MENDORA_WORKSPACE را روی پوشه پروژه بگذارید. نمونه کامل در بخش «نحوه کار» آمده است.</p></div>
+          </div>
+          <div class="faq-item reveal">
+            <button type="button" class="faq-q"><span data-i18n="faq3.q">آیا داده‌های پروژه‌ام جایی ارسال می‌شود؟</span><span class="plus">+</span></button>
+            <div class="faq-a"><p data-i18n="faq3.a">نه. سرور کاملاً محلی است و هیچ درخواست شبکه‌ای نمی‌زند. تنها بخش شبکه‌ای، دریافت تعداد ستاره‌های مخزن از API عمومی گیت‌هاب توسط همین سایت است.</p></div>
+          </div>
+          <div class="faq-item reveal">
+            <button type="button" class="faq-q"><span data-i18n="faq4.q">روی کدام سیستم‌عامل‌ها کار می‌کند؟</span><span class="plus">+</span></button>
+            <div class="faq-a"><p data-i18n="faq4.a">اپ دسکتاپ برای ویندوز (x64)، مک (Intel و Apple Silicon) و لینوکس (x64) ساخته می‌شود. خود سرور MCP با هر نسخه Node.js 18 به بالا روی هر سیستم‌عاملی اجرا می‌شود.</p></div>
+          </div>
+          <div class="faq-item reveal">
+            <button type="button" class="faq-q"><span data-i18n="faq5.q">چرا نصب‌کننده‌ها امضا نشده‌اند؟</span><span class="plus">+</span></button>
+            <div class="faq-a"><p data-i18n="faq5.a">امضای کد به گواهی تجاری Apple Developer ID و گواهی ویندوز نیاز دارد که در این نسخه متن‌باز وجود ندارد. به همین دلیل ممکن است ویندوز یا مک هشدار امنیتی نشان دهند؛ می‌توانید با «Run anyway» یا کلیک راست → Open اجرا کنید یا خودتان از سورس بیلد بگیرید.</p></div>
+          </div>
+          <div class="faq-item reveal">
+            <button type="button" class="faq-q"><span data-i18n="faq6.q">تفاوتش با یک چت‌بات چیست؟</span><span class="plus">+</span></button>
+            <div class="faq-a"><p data-i18n="faq6.a">مندورا یک سرور MCP است که ابزارهای مشخص و خروجی ساخت‌یافته JSON دارد؛ هر عدد و یافته از دل فایل‌های واقعی پروژه استخراج می‌شود و قابل بررسی است. چت‌بات نیست و ادعای بی‌مدرک نمی‌کند.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GitHub CTA ================= -->
+    <section class="section" id="github">
+      <div class="container">
+        <div class="gh-cta reveal">
+          <span class="section-eyebrow" data-i18n="gh.eyebrow">متن‌باز روی گیت‌هاب</span>
+          <h2><span data-i18n="gh.title1">اگر مندورا به کارت آمد،</span> <span class="grad-text" data-i18n="gh.title2">بهش ستاره بده</span></h2>
+          <p data-i18n="gh.sub">ستاره و دنبال‌کردن به من کمک می‌کند پروژه را بهتر و سریع‌تر توسعه بدهم. کد کامل سایت، سرور و اپ دسکتاپ در مخزن گیت‌هاب است.</p>
+          <div class="gh-cta-actions">
+            <a href="https://github.com/Parsatech0/mendora" target="_blank" rel="noopener" class="btn btn-primary magnetic" id="ghStarBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <span data-i18n="gh.star">ستاره دادن به مخزن</span>
+              <span class="stars-badge" id="starsBadge2" hidden><b id="starCount2">0</b> ★</span>
+            </a>
+            <a href="https://github.com/Parsatech0" target="_blank" rel="noopener" class="btn btn-ghost magnetic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span data-i18n="gh.follow">دنبال‌کردن در گیت‌هاب</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= Footer ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a href="#home" class="brand">
+            <span class="brand-logo">
+              <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M14 46V20l18 15 18-15v26" fill="none" stroke="#F2F7F5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="35" r="4" fill="#F4B740"/></svg>
+            </span>
+            <span>Mendora</span>
+          </a>
+          <span class="footer-tag" data-i18n="footer.tag">سرور MCP سبک برای تشخیص، ممیزی امنیتی و گزارش پروژه</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/Parsatech0/mendora" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/Parsatech0/mendora/blob/main/README.md" target="_blank" rel="noopener" data-i18n="footer.docs">مستندات</a>
+          <a href="https://github.com/Parsatech0/mendora/releases" target="_blank" rel="noopener" data-i18n="footer.releases">نسخه‌ها</a>
+          <a href="https://github.com/Parsatech0/mendora/issues" target="_blank" rel="noopener" data-i18n="footer.issues">گزارش مشکل</a>
+          <a href="https://github.com/Parsatech0/mendora/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span data-i18n-html="footer.made">ساخته‌شده با <span class="heart">♥</span> توسط Parsatech0</span>
+        <span>© <span id="year">2026</span> Mendora</span>
+      </div>
+    </div>
+  </footer>
+
+  <button type="button" class="to-top" id="toTop" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
+  </button>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
