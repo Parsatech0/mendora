@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: ls -la desktop/release || true
 
-      - name: Upload workflow artifacts
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: mendora-${{ matrix.artifact }}
@@ -63,18 +63,27 @@ jobs:
             desktop/release/*.rpm
           if-no-files-found: error
 
-      - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all installers
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: mendora-*
+          merge-multiple: true
+
+      - name: List release files
+        run: ls -la dist
+
+      - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            desktop/release/*.exe
-            desktop/release/*.zip
-            desktop/release/*.dmg
-            desktop/release/*.AppImage
-            desktop/release/*.deb
-            desktop/release/*.rpm
+          files: dist/*
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') }}
           draft: false
-          fail_on_unmatched_files: false
+          fail_on_unmatched_files: true
