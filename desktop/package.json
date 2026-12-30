@@ -2,7 +2,7 @@
   "name": "mendora-desktop",
   "productName": "Mendora",
   "version": "0.1.0",
-  "description": "Mendora — local MCP project diagnostics & repair toolkit (desktop app)",
+  "description": "Mendora — local MCP project diagnostics, security audit & reporting (desktop app)",
   "main": "main.js",
   "author": "Parsatech0 <parsatechnology0@gmail.com>",
   "license": "MIT",
@@ -60,7 +60,6 @@
         { "target": "zip", "arch": ["x64"] }
       ],
       "icon": "assets/icon.png",
-      "publisherName": "Mendora",
       "artifactName": "Mendora-${version}-win-${arch}.${ext}"
     },
     "nsis": {
@@ -81,7 +80,7 @@
       "icon": "assets/icon.png",
       "category": "Development",
       "maintainer": "Parsatech0 <parsatechnology0@gmail.com>",
-      "synopsis": "Local MCP project diagnostics & repair toolkit",
+      "synopsis": "Local MCP project diagnostics, security audit & reporting",
       "artifactName": "Mendora-${version}-linux-${arch}.${ext}"
     }
   }
