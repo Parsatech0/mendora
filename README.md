@@ -3,7 +3,7 @@
 **Lightweight, local, bilingual (EN/FA) MCP server for project scanning, diagnostics, security audit and markdown reports — plus an animated landing page and installable desktop apps for Windows, macOS and Linux.**
 
 🌐 Website: **https://parsatech0.github.io/mendora/**
-⬇️ Downloads: **https://github.com/Parsatech0/mendora/releases**
+⬇️ Downloads: **https://github.com/Parsatech0/mendora/releases** · direct v0.1.0 files: **https://github.com/Parsatech0/mendora/tree/downloads**
 ⭐ Star / Follow: **[Parsatech0](https://github.com/Parsatech0)**
 
 ---
@@ -130,7 +130,7 @@ MIT © 2026 Parsatech0
 **سرور MCP سبک، محلی و دوزبانه (EN/FA) برای اسکن پروژه، تشخیص مشکلات، ممیزی امنیتی و گزارش مارک‌داون — به‌همراه سایت انیمیشنی و اپ دسکتاپ قابل نصب برای ویندوز، مک و لینوکس.**
 
 🌐 سایت: **https://parsatech0.github.io/mendora/**
-⬇️ دانلودها: **https://github.com/Parsatech0/mendora/releases**
+⬇️ دانلودها: **https://github.com/Parsatech0/mendora/releases** · فایل‌های مستقیم v0.1.0: **https://github.com/Parsatech0/mendora/tree/downloads**
 
 ### چه چیزی داخل پروژه است؟
 
