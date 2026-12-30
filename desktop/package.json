@@ -1,0 +1,88 @@
+{
+  "name": "mendora-desktop",
+  "productName": "Mendora",
+  "version": "0.1.0",
+  "description": "Mendora — local MCP project diagnostics & repair toolkit (desktop app)",
+  "main": "main.js",
+  "author": "Parsatech0 <parsatechnology0@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/Parsatech0/mendora",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.mendora.desktop",
+    "productName": "Mendora",
+    "copyright": "Copyright © 2026 Parsatech0",
+    "npmRebuild": false,
+    "directories": {
+      "buildResources": "assets",
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "styles.css",
+      "assets/icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../server",
+        "to": "server",
+        "filter": ["**/*"]
+      }
+    ],
+    "mac": {
+      "target": [
+        { "target": "dmg", "arch": ["x64", "arm64"] },
+        { "target": "zip", "arch": ["x64", "arm64"] }
+      ],
+      "category": "public.app-category.developer-tools",
+      "icon": "assets/icon.png",
+      "identity": null,
+      "artifactName": "Mendora-${version}-mac-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "zip", "arch": ["x64"] }
+      ],
+      "icon": "assets/icon.png",
+      "publisherName": "Mendora",
+      "artifactName": "Mendora-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Mendora",
+      "artifactName": "Mendora-Setup-${version}-win-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        { "target": "AppImage", "arch": ["x64"] },
+        { "target": "deb", "arch": ["x64"] },
+        { "target": "rpm", "arch": ["x64"] }
+      ],
+      "icon": "assets/icon.png",
+      "category": "Development",
+      "maintainer": "Parsatech0 <parsatechnology0@gmail.com>",
+      "synopsis": "Local MCP project diagnostics & repair toolkit",
+      "artifactName": "Mendora-${version}-linux-${arch}.${ext}"
+    }
+  }
+}

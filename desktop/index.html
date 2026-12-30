@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <title>Mendora</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="#0D8A72"/>
+            <path d="M14 46V20l18 15 18-15v26" fill="none" stroke="#F2F7F5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="35" r="4" fill="#F4B740"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Mendora</div>
+          <div class="brand-sub" data-i18n="app.tagline">MCP Diagnostics</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-ico">◈</span><span data-i18n="nav.dashboard">Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="scan">
+          <span class="nav-ico">⌕</span><span data-i18n="nav.scan">Project Scan</span>
+        </button>
+        <button class="nav-item" data-view="diagnostics">
+          <span class="nav-ico">✚</span><span data-i18n="nav.diagnostics">Diagnostics</span>
+        </button>
+        <button class="nav-item" data-view="security">
+          <span class="nav-ico">⛨</span><span data-i18n="nav.security">Security Audit</span>
+        </button>
+        <button class="nav-item" data-view="report">
+          <span class="nav-ico">▤</span><span data-i18n="nav.report">Report</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="status-pill" id="statusPill">
+          <span class="dot"></span>
+          <span id="statusText" data-i18n="status.starting">Starting…</span>
+        </div>
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+          <button data-lang="en" class="active">EN</button>
+          <button data-lang="fa">FA</button>
+        </div>
+        <button class="gh-link" id="githubBtn">GitHub ↗</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="ws">
+          <label class="ws-label" for="workspaceInput" data-i18n="workspace.label">Workspace</label>
+          <div class="ws-row">
+            <input id="workspaceInput" class="ws-input" type="text" spellcheck="false" autocomplete="off" dir="ltr" />
+            <button class="btn btn-ghost" id="browseBtn" data-i18n="workspace.browse">Browse…</button>
+            <button class="btn btn-primary" id="applyBtn" data-i18n="workspace.apply">Open</button>
+          </div>
+        </div>
+        <button class="btn btn-ghost" id="refreshBtn" title="Refresh">
+          <span data-i18n="workspace.refresh">Refresh</span>
+        </button>
+      </header>
+
+      <!-- Dashboard -->
+      <section class="view active" id="view-dashboard">
+        <div class="hero">
+          <div class="hero-eyebrow" data-i18n="dash.eyebrow">Local • Read-only • Bilingual</div>
+          <h1 data-i18n="dash.heroTitle">Your project, diagnosed in seconds.</h1>
+          <p data-i18n="dash.heroSub">Pick a folder, then run any of the MCP tools below. Nothing in your project is modified — Mendora only reads and reports.</p>
+        </div>
+
+        <div class="cards">
+          <article class="card" data-tool="mendora_scan_project">
+            <div class="card-ico">⌕</div>
+            <h3 data-i18n="card.scan.title">Project Scan</h3>
+            <p data-i18n="card.scan.desc">Languages, file and line counts, git state, package manager, scripts and dependencies.</p>
+            <button class="btn btn-primary run-btn" data-tool="mendora_scan_project" data-i18n="action.run">Run scan</button>
+          </article>
+          <article class="card" data-tool="mendora_collect_diagnostics">
+            <div class="card-ico">✚</div>
+            <h3 data-i18n="card.diag.title">Diagnostics</h3>
+            <p data-i18n="card.diag.desc">package.json validity, missing README/.gitignore, JS syntax errors and TODO markers.</p>
+            <button class="btn btn-primary run-btn" data-tool="mendora_collect_diagnostics" data-i18n="action.runDiag">Run diagnostics</button>
+          </article>
+          <article class="card" data-tool="mendora_security_audit">
+            <div class="card-ico">⛨</div>
+            <h3 data-i18n="card.security.title">Security Audit</h3>
+            <p data-i18n="card.security.desc">Hardcoded secrets, .env/key files and risky code patterns. Evidence is always redacted.</p>
+            <button class="btn btn-primary run-btn" data-tool="mendora_security_audit" data-i18n="action.runAudit">Run audit</button>
+          </article>
+          <article class="card" data-tool="mendora_generate_report">
+            <div class="card-ico">▤</div>
+            <h3 data-i18n="card.report.title">Report</h3>
+            <p data-i18n="card.report.desc">Runs everything and saves a bilingual markdown report to ~/.mendora/reports.</p>
+            <button class="btn btn-primary run-btn" data-tool="mendora_generate_report" data-i18n="action.runReport">Generate report</button>
+          </article>
+        </div>
+
+        <div class="stats" id="statsRow">
+          <div class="stat"><div class="stat-val" id="statFiles">—</div><div class="stat-lbl" data-i18n="stats.files">Files</div></div>
+          <div class="stat"><div class="stat-val" id="statLines">—</div><div class="stat-lbl" data-i18n="stats.lines">Lines</div></div>
+          <div class="stat"><div class="stat-val" id="statIssues">—</div><div class="stat-lbl" data-i18n="stats.issues">Diagnostic issues</div></div>
+          <div class="stat"><div class="stat-val" id="statFindings">—</div><div class="stat-lbl" data-i18n="stats.findings">Security findings</div></div>
+        </div>
+      </section>
+
+      <!-- Result views -->
+      <section class="view" id="view-scan">
+        <div class="view-head">
+          <h2 data-i18n="nav.scan">Project Scan</h2>
+          <button class="btn btn-ghost run-btn" data-tool="mendora_scan_project" data-i18n="action.runScan">Run scan</button>
+        </div>
+        <div class="result-panel" id="res-scan"><div class="empty" data-i18n="out.empty">No result yet. Run the tool to see output here.</div></div>
+      </section>
+
+      <section class="view" id="view-diagnostics">
+        <div class="view-head">
+          <h2 data-i18n="nav.diagnostics">Diagnostics</h2>
+          <button class="btn btn-ghost run-btn" data-tool="mendora_collect_diagnostics" data-i18n="action.runDiag">Run diagnostics</button>
+        </div>
+        <div class="result-panel" id="res-diagnostics"><div class="empty" data-i18n="out.empty">No result yet. Run the tool to see output here.</div></div>
+      </section>
+
+      <section class="view" id="view-security">
+        <div class="view-head">
+          <h2 data-i18n="nav.security">Security Audit</h2>
+          <button class="btn btn-ghost run-btn" data-tool="mendora_security_audit" data-i18n="action.runAudit">Run audit</button>
+        </div>
+        <div class="result-panel" id="res-security"><div class="empty" data-i18n="out.empty">No result yet. Run the tool to see output here.</div></div>
+      </section>
+
+      <section class="view" id="view-report">
+        <div class="view-head">
+          <h2 data-i18n="nav.report">Report</h2>
+          <div class="head-actions">
+            <button class="btn btn-ghost" id="copyReportBtn" data-i18n="out.copy">Copy markdown</button>
+            <button class="btn btn-ghost run-btn" data-tool="mendora_generate_report" data-i18n="action.runReport">Generate report</button>
+          </div>
+        </div>
+        <div class="result-panel" id="res-report"><div class="empty" data-i18n="out.empty">No result yet. Run the tool to see output here.</div></div>
+      </section>
+
+      <div class="toast" id="toast" role="status"></div>
+    </main>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>

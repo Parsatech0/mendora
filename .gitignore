@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Desktop build output
+desktop/release/
+desktop/dist/
+desktop/out/
+
+# Logs & caches
+*.log
+.npm/
+.cache/
+.tmp/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local runtime data
+.mendora/
+*.tsbuildinfo
