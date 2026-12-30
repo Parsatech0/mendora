@@ -375,6 +375,8 @@ html[lang="en"] .step-card:hover { transform: translateX(6px); }
 .os-card p { color: var(--muted); font-size: .84rem; flex: 1; }
 .os-badge { position: absolute; top: 14px; inset-inline-end: 14px; }
 .os-card .btn { justify-content: center; }
+.os-card p.dl-alt { flex: 0 0 auto; font-size: .74rem; line-height: 1.95; margin-top: -2px; color: var(--muted); }
+.os-card p.dl-alt a { color: var(--brand-2); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .dl-note { font-size: .8rem; color: var(--muted); }
 .dl-note code { font-family: Consolas, monospace; color: var(--brand-2); background: var(--brand-soft); padding: 2px 7px; border-radius: 6px; direction: ltr; display: inline-block; }
 
