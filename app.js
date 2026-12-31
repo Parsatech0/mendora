@@ -11,11 +11,12 @@
   const I18N = {
     fa: {
       'meta.title': 'Mendora — تشخیص و ممیزی پروژه با MCP',
-      'meta.desc': 'Mendora — سرور MCP سبک، محلی و دوزبانه برای اسکن پروژه، تشخیص مشکلات، ممیزی امنیتی و گزارش مارک‌داون. نسخه دسکتاپ برای ویندوز، مک و لینوکس.',
+      'meta.desc': 'Mendora — سرور MCP سبک، محلی و دوزبانه برای اسکن پروژه، تشخیص مشکلات، ممیزی امنیتی، مرور کامل پروژه، اتصال به OpenCode و Claude Code و گزارش مارک‌داون. اپ دسکتاپ برای ویندوز، مک و لینوکس.',
       'nav.home': 'خانه',
       'nav.features': 'امکانات',
       'nav.how': 'نحوه کار',
       'nav.tools': 'ابزارها',
+      'nav.agents': 'اتصال به AI',
       'nav.download': 'دانلود',
       'nav.faq': 'سوالات',
       'nav.star': 'ستاره در گیت‌هاب',
@@ -30,10 +31,12 @@
       'hero.chip2': 'وابستگی',
       'hero.chip3': 'محلی و فقط‌خواندنی',
       'hero.chip4': 'خروجی دوزبانه',
+      'hero.chip5': 'کلاینت AI',
       'hero.fc2': 'ممیزی امنیتی',
       'hero.fc3': 'فقط‌خواندنی',
       'stats.tools': 'ابزار MCP',
-      'stats.resources': 'منبع و ۲ پرامپت',
+      'stats.clients': 'کلاینت AI آماده',
+      'stats.resources': 'منبع و ۴ پرامپت',
       'stats.os': 'سیستم‌عامل با نصب‌کننده',
       'stats.local': 'محلی، بدون ارسال داده',
       'features.eyebrow': 'چرا مندورا؟',
@@ -41,17 +44,17 @@
       'features.title2': 'نه یک چت‌بات',
       'features.sub': 'سرور MCP مندورا کارهای مشخصی را انجام می‌دهد: می‌خواند، تحلیل می‌کند و گزارش می‌دهد. هیچ چیز الکی «تعمیر شده» اعلام نمی‌شود.',
       'feature1.title': 'بومی MCP',
-      'feature1.desc': '۴ ابزار، ۲ منبع و ۲ پرامپت روی STDIO. در OpenCode، Claude Desktop، Cursor و هر کلاینت MCP دیگری کار می‌کند.',
+      'feature1.desc': '۹ ابزار، ۵ منبع و ۴ پرامپت روی STDIO. در OpenCode، Claude Code، Cursor، VS Code، Gemini CLI و هر کلاینت MCP دیگری کار می‌کند.',
       'feature2.title': 'فقط‌خواندنی و امن',
       'feature2.desc': 'سرور هیچ فایلی از پروژه را تغییر نمی‌دهد. همه مسیرها به فضای کاری محدودند و شواهد اسرار پیش از نمایش پاک‌سازی می‌شوند.',
       'feature3.title': 'بدون هیچ وابستگی',
-      'feature3.desc': 'یک فایل Node.js خالص؛ نه npm install، نه بیلد سنگین. کافی است node را اجرا کنید و سرور بالا می‌آید.',
+      'feature3.desc': 'دو فایل Node.js خالص؛ نه npm install، نه بیلد سنگین. کافی است node را اجرا کنید و سرور بالا می‌آید.',
       'feature4.title': 'دوزبانه واقعی EN / FA',
       'feature4.desc': 'گزارش‌ها، پرامپت‌ها، خروجی‌ها و رابط کاربری همگی به انگلیسی و فارسی با پشتیبانی کامل RTL هستند.',
       'feature5.title': 'ممیزی امنیتی',
       'feature5.desc': 'کشف کلیدها و توکن‌های هاردکدشده، فایل‌های env. و کلید، و الگوهای پرخطر مثل eval و new Function — همراه با گزارش پاک‌سازی‌شده.',
       'feature6.title': 'اپ دسکتاپ سه‌سیستم‌عاملی',
-      'feature6.desc': 'نصب‌کننده ویندوز (exe.)، مک (dmg.) و لینوکس (AppImage / deb / rpm) که سرور را همراه خود دارد و با یک کلیک اجرا می‌شود.',
+      'feature6.desc': 'نصب‌کننده ویندوز (exe.)، مک (dmg.) و لینوکس (AppImage / deb / rpm) با مرورگر کامل پروژه، پیش‌نمایش کد، کپی پرامپت AI و کانفیگ آمادهٔ کلاینت‌ها.',
       'how.eyebrow': 'نحوه کار',
       'how.title1': 'از پوشه پروژه تا',
       'how.title2': 'گزارش کامل',
@@ -62,11 +65,12 @@
       'step2.desc': 'زبان‌ها، فایل‌ها، خطوط، وضعیت گیت، اسکریپت‌ها، اعتبار <code>package.json</code>، خطاهای نحوی JS و نشانه‌های TODO پیدا می‌شوند.',
       'step3.title': 'ممیزی امنیتی',
       'step3.desc': 'کلیدها و توکن‌های هاردکدشده، فایل‌های <code>.env</code> و کلید، و الگوهای پرخطر مثل <code>eval</code> با شدت مشخص گزارش می‌شوند.',
-      'step4.title': 'گزارش دوزبانه',
-      'step4.desc': 'گزارش مارک‌داون به فارسی یا انگلیسی در <code>~/.mendora/reports/latest.md</code> ذخیره و در اپ دسکتاپ نمایش داده می‌شود.',
+      'step4.title': 'گزارش و خلاصه برای AI',
+      'step4.desc': 'گزارش مارک‌داون به فارسی یا انگلیسی در <code>~/.mendora/reports/latest.md</code> ذخیره می‌شود؛ یا با <code>mendora_ai_review_brief</code> یک خلاصه بازبینی آماده برای عامل AI بساز.',
       'code.copy': 'کپی',
       'code.copied': 'کد کپی شد!',
-      'code.note': 'مسیر سرور را با مسیر واقعی پوشه Mendora جایگزین کن. همین سرور داخل نصب‌کننده دسکتاپ هم قرار دارد.',
+      'code.copiedCmd': 'دستورها کپی شدند!',
+      'code.note': 'مسیر سرور را با مسیر واقعی پوشه Mendora جایگزین کن. همین سرور داخل نصب‌کننده دسکتاپ هم قرار دارد. دستور install فقط کانفیگ کلاینت را داخل پروژه ادغام می‌کند.',
       'tools.eyebrow': 'سطح MCP',
       'tools.title1': 'ابزارهایی که کلاینت تو',
       'tools.title2': 'می‌بیند',
@@ -80,28 +84,64 @@
       'tool2.desc': 'اعتبار package.json، نبود README یا gitignore.، خطاهای نحوی فایل‌های JS و نشانه‌های TODO/FIXME.',
       'tool3.desc': 'کشف اسرار هاردکدشده، فایل‌های env. و کلید و الگوهای پرخطر؛ شواهد پاک‌سازی می‌شوند.',
       'tool4.desc': 'اجرای کامل اسکن + تشخیص + ممیزی و ذخیره گزارش مارک‌داون دوزبانه در ~/.mendora/reports.',
-      'dl.eyebrow': 'اپ دسکتاپ',
+      'tool5.desc': 'درخت کامل پروژه با محدودیت عمق و تعداد: نام، نوع، حجم و شمارش فایل‌ها و پوشه‌ها.',
+      'tool6.desc': 'پیش‌نمایش متن یک فایل داخل فضای کاری؛ فایل‌های حساس مثل env. و کلیدها و پوشه‌های نادیده‌گرفته‌شده مسدودند.',
+      'tool7.desc': 'جست‌وجوی متن یا الگوی regex در فایل‌های متنی پروژه همراه با شماره خط و بهترین نتیجه‌ها.',
+      'tool8.desc': 'اجرای تشخیص و ممیزی و ساخت خلاصه بازبینی اولویت‌دار مارک‌داون برای دادن به عامل AI (فارسی/انگلیسی).',
+      'tool9.desc': 'کانفیگ آمادهٔ MCP برای ۸ کلاینت AI: OpenCode، Claude Code، Cursor، VS Code، Gemini CLI، Codex، Windsurf و Claude Desktop.',
+      'tools.resourcesLabel': 'منابع MCP',
+      'tools.promptsLabel': 'پرامپت‌های آماده',
+      'agents.eyebrow': 'اتصال به هوش مصنوعی',
+      'agents.title1': 'مشکلات را پیدا کن،',
+      'agents.title2': 'به عامل AI بده تا رفع کند',
+      'agents.sub': 'مندورا یک سرور MCP استاندارد است: کافی است به OpenCode، Claude Code، Cursor یا هر کلاینت MCP دیگری وصلش کنی. عامل تو فهرست مشکلات را از مندورا می‌گیرد، فایل‌ها را می‌خواند، دنبال کد می‌گردد و با اجازهٔ خودت اصلاحش می‌کند.',
+      'agents.projectBadge': 'کانفیگ پروژه',
+      'agents.globalBadge': 'کانفیگ سراسری',
+      'agents.opencode': 'دستور <code>--install opencode .</code> ورودی مندورا را داخل <code>opencode.json</code> پروژه ادغام می‌کند.',
+      'agents.claude': 'فایل <code>.mcp.json</code> پروژه با دستور <code>--install claude .</code> ساخته یا به‌روز می‌شود.',
+      'agents.cursor': 'ورودی مندورا در <code>.cursor/mcp.json</code> پروژه ادغام می‌شود؛ تنظیمات قبلی حفظ می‌شوند.',
+      'agents.vscode': 'فایل <code>.vscode/mcp.json</code> با ساختار <code>servers</code> مخصوص VS Code نوشته می‌شود.',
+      'agents.gemini': 'ورودی مندورا در <code>.gemini/settings.json</code> پروژه قرار می‌گیرد.',
+      'agents.codex': 'قطعهٔ <code>[mcp_servers.mendora]</code> را در <code>~/.codex/config.toml</code> بچسبان.',
+      'agents.windsurf': 'فایل <code>~/.codeium/windsurf/mcp_config.json</code> را با قطعهٔ آماده به‌روز کن.',
+      'agents.claudeDesktop': 'قطعهٔ <code>claude_desktop_config.json</code> را کپی کن و بعد از ری‌استارت اپ استفاده کن.',
+      'agents.flow1.title': '۱. اسکن و ممیزی',
+      'agents.flow1.desc': 'عامل AI با <code>mendora_collect_diagnostics</code> و <code>mendora_security_audit</code> فهرست واقعی مشکلات را می‌گیرد.',
+      'agents.flow2.title': '۲. خلاصه بازبینی آماده',
+      'agents.flow2.desc': '<code>mendora_ai_review_brief</code> یک تسک‌لیست اولویت‌دار مارک‌داون به زبان تو می‌سازد؛ آمادهٔ کپی در چت عامل.',
+      'agents.flow3.title': '۳. خواندن کد و رفع مشکل',
+      'agents.flow3.desc': 'عامل با <code>mendora_project_tree</code>، <code>mendora_read_file</code> و <code>mendora_search_code</code> کد را می‌بیند و اصلاح می‌کند.',
+      'agents.flow4.title': '۴. امنیت در جای اول',
+      'agents.flow4.desc': 'خواندن <code>.env</code>، فایل‌های کلید و پوشه‌های حساس همیشه مسدود است؛ شواهد اسرار هم پاک‌سازی می‌شوند.',
+      'agents.side.title': 'یا فقط از اپ دسکتاپ استفاده کن',
+      'agents.side.desc': 'تب <b>«اتصال به AI»</b> در اپ دسکتاپ همین کانفیگ‌ها را برای هر ۸ کلاینت نشان می‌دهد؛ با یک کلیک کپی یا داخل پروژه نصب می‌کند و وضعیت پیکربندی هر کلاینت را هم نشان می‌دهد. حالت «اپ مندورا» حتی به Node.js هم نیاز ندارد.',
+      'agents.side.li1': 'مرورگر کامل پروژه با درخت، فیلتر، پیش‌نمایش کد رنگی و کپی مسیر',
+      'agents.side.li2': 'دکمهٔ «کپی پرامپت AI» در صفحه‌های تشخیص و ممیزی امنیتی',
+      'agents.side.li3': 'پالت دستور با <kbd>Ctrl</kbd> + <kbd>K</kbd> برای اجرای سریع همه‌چیز',
+      'agents.side.li4': 'رابط دوزبانه انگلیسی/فارسی با RTL کامل',
+      'agents.side.cta': 'دانلود اپ دسکتاپ',
+      'dl.eyebrow': 'اپ دسکتاپ • نسخه v0.2.0',
       'dl.title1': 'روی هر سیستمی که هستی،',
       'dl.title2': 'نصبش کن',
-      'dl.sub': 'هر سه نسخه سرور MCP را همراه دارند؛ دانلود مستقیم یا از صفحه GitHub Releases.',
+      'dl.sub': 'نسخه v0.2.0 برای هر سه سیستم‌عامل سرور MCP، مرورگر کامل پروژه و اتصال به عامل‌های AI را همراه دارد؛ دانلود مستقیم یا از صفحه GitHub Releases.',
       'dl.yourOs': 'سیستم شما',
       'dl.win.desc': 'نصب‌کننده استاندارد ویندوز با ساخت میان‌بر دسکتاپ و منوی استارت، به‌همراه نسخه پرتابل ZIP.',
       'dl.win.btn': 'دانلود برای ویندوز',
-      'dl.win.alt': 'ZIP پرتابل: <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-win-x64.zip.part-00" target="_blank" rel="noopener">بخش ۱</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-win-x64.zip.part-01" target="_blank" rel="noopener">بخش ۲</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/README.md" target="_blank" rel="noopener">راهنمای ترکیب</a>',
-      'dl.mac.desc': 'نسخه ZIP برای Apple Silicon (arm64) و Intel (x64). برنامه امضای تجاری ندارد؛ بار اول کلیک راست → Open. DMG هم توسط ورک‌فلو Releases ساخته می‌شود.',
+      'dl.win.alt': 'ZIP پرتابل: <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-win-x64.zip" target="_blank" rel="noopener">Mendora-0.2.0-win-x64.zip</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">صفحه Releases</a>',
+      'dl.mac.desc': 'نصب‌کننده DMG و نسخه ZIP برای Apple Silicon (arm64) و Intel (x64). برنامه امضای تجاری ندارد؛ بار اول کلیک راست → Open.',
       'dl.mac.btn': 'دانلود برای مک (Apple Silicon)',
-      'dl.mac.alt': 'Intel: <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-mac-x64.zip" target="_blank" rel="noopener">ZIP (x64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">صفحه Releases</a>',
+      'dl.mac.alt': 'Intel: <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-mac-x64.dmg" target="_blank" rel="noopener">DMG (x64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-mac-arm64.zip" target="_blank" rel="noopener">ZIP (arm64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-mac-x64.zip" target="_blank" rel="noopener">ZIP (x64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">صفحه Releases</a>',
       'dl.linux.desc': 'بسته deb. برای اوبونتو/دبیان، بسته rpm. برای فدورا/ردهت و AppImage برای همه توزیع‌ها.',
       'dl.linux.btn': 'دانلود .deb (اوبونتو/دبیان)',
-      'dl.linux.alt': 'AppImage: <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-linux-x86_64.AppImage.part-00" target="_blank" rel="noopener">بخش ۱</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-linux-x86_64.AppImage.part-01" target="_blank" rel="noopener">بخش ۲</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-linux-x86_64.rpm" target="_blank" rel="noopener">.rpm</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/README.md" target="_blank" rel="noopener">راهنمای ترکیب</a>',
-      'dl.note': 'نصب‌کننده‌ها امضای تجاری ندارند؛ در ویندوز اگر SmartScreen هشدار داد <b>More info → Run anyway</b> و در مک کلیک راست → <b>Open</b> را بزنید. همه فایل‌ها در صفحه <a href="https://github.com/Parsatech0/mendora/releases" target="_blank" rel="noopener">Releases</a> موجودند.',
+      'dl.linux.alt': 'AppImage: <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-linux-x64.AppImage" target="_blank" rel="noopener">Mendora-0.2.0-linux-x64.AppImage</a> · <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-linux-x64.rpm" target="_blank" rel="noopener">.rpm</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">صفحه Releases</a>',
+      'dl.note': 'نصب‌کننده‌ها امضای تجاری ندارند؛ در ویندوز اگر SmartScreen هشدار داد <b>More info → Run anyway</b> و در مک کلیک راست → <b>Open</b> را بزنید. همه فایل‌ها و <code>SHA256SUMS.txt</code> در صفحه <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">Releases</a> موجودند.',
       'faq.eyebrow': 'سوالات پرتکرار',
       'faq.title1': 'هر چیزی که',
       'faq.title2': 'باید بدانی',
       'faq1.q': 'آیا مندورا فایل‌های پروژه را تغییر می‌دهد؟',
-      'faq1.a': 'خیر. نسخه فعلی کاملاً فقط‌خواندنی است: فقط می‌خواند، تحلیل می‌کند و در پوشه ~/.mendora گزارش ذخیره می‌کند. هیچ فایلی در پروژه شما نوشته، حذف یا بازنویسی نمی‌شود.',
+      'faq1.a': 'خیر. برای خود پروژه فقط‌خواندنی است: می‌خواند، تحلیل می‌کند و در ~/.mendora گزارش ذخیره می‌کند. تنها نوشتن‌ها دو مورد صریح‌اند: گزارش محلی، و نصب کانفیگ کلاینت AI که فقط فایل کانفیگ پروژه (مثل opencode.json یا .mcp.json) را با ادغام به‌روز می‌کند. هیچ فایل سورسی تغییر نمی‌کند.',
       'faq2.q': 'چطور به کلاینت MCP وصلش کنم؟',
-      'faq2.a': 'در تنظیمات MCP کلاینت (مثل opencode.json، Claude Desktop یا Cursor) یک سرور local با دستور node و مسیر server/mendora-mcp.mjs اضافه کنید و متغیر MENDORA_WORKSPACE را روی پوشه پروژه بگذارید. نمونه کامل در بخش «نحوه کار» آمده است.',
+      'faq2.a': 'ساده‌ترین راه: در اپ دسکتاپ تب «اتصال به AI» را باز کن و کانفیگ OpenCode، Claude Code، Cursor، VS Code یا Gemini CLI را کپی یا داخل پروژه نصب کن. از خط فرمان هم <code>node server/mendora-mcp.mjs --install claude .</code> یا <code>--config opencode .</code> همین کار را می‌کند. برای کلاینت‌هایی مثل Claude Desktop و Windsurf کانفیگ را کپی کن.',
       'faq3.q': 'آیا داده‌های پروژه‌ام جایی ارسال می‌شود؟',
       'faq3.a': 'نه. سرور کاملاً محلی است و هیچ درخواست شبکه‌ای نمی‌زند. تنها بخش شبکه‌ای، دریافت تعداد ستاره‌های مخزن از API عمومی گیت‌هاب توسط همین سایت است.',
       'faq4.q': 'روی کدام سیستم‌عامل‌ها کار می‌کند؟',
@@ -110,6 +150,8 @@
       'faq5.a': 'امضای کد به گواهی تجاری Apple Developer ID و گواهی ویندوز نیاز دارد که در این نسخه متن‌باز وجود ندارد. به همین دلیل ممکن است ویندوز یا مک هشدار امنیتی نشان دهند؛ می‌توانید با «Run anyway» یا کلیک راست → Open اجرا کنید یا خودتان از سورس بیلد بگیرید.',
       'faq6.q': 'تفاوتش با یک چت‌بات چیست؟',
       'faq6.a': 'مندورا یک سرور MCP است که ابزارهای مشخص و خروجی ساخت‌یافته JSON دارد؛ هر عدد و یافته از دل فایل‌های واقعی پروژه استخراج می‌شود و قابل بررسی است. چت‌بات نیست و ادعای بی‌مدرک نمی‌کند.',
+      'faq7.q': 'چطور به OpenCode، Claude Code و بقیه وصل می‌شود؟',
+      'faq7.a': 'مندورا یک سرور MCP استاندارد روی STDIO است. کافی است کانفیگ آن را در کلاینت قرار بدهی (اپ دسکتاپ این کار را با یک کلیک انجام می‌دهد) تا عامل AI ابزارهای مندورا را ببیند: با mendora_ai_review_brief فهرست اولویت‌دار مشکلات را بگیرد، با mendora_project_tree و mendora_read_file و mendora_search_code کد را بخواند و مشکل‌ها را رفع کند. ۸ کلاینت آماده پشتیبانی می‌شوند و خواندن فایل‌های حساس مثل .env همیشه مسدود است.',
       'gh.eyebrow': 'متن‌باز روی گیت‌هاب',
       'gh.title1': 'اگر مندورا به کارت آمد،',
       'gh.title2': 'بهش ستاره بده',
@@ -126,11 +168,12 @@
     },
     en: {
       'meta.title': 'Mendora — MCP project diagnostics & security audit',
-      'meta.desc': 'Mendora — a lightweight, local, bilingual MCP server for project scanning, diagnostics, security audit and markdown reports. Desktop apps for Windows, macOS and Linux.',
+      'meta.desc': 'Mendora — a lightweight, local, bilingual MCP server for project scanning, diagnostics, security audit, full project explorer, OpenCode/Claude Code integration and markdown reports. Desktop apps for Windows, macOS and Linux.',
       'nav.home': 'Home',
       'nav.features': 'Features',
       'nav.how': 'How It Works',
       'nav.tools': 'Tools',
+      'nav.agents': 'AI Agents',
       'nav.download': 'Download',
       'nav.faq': 'FAQ',
       'nav.star': 'Star on GitHub',
@@ -145,10 +188,12 @@
       'hero.chip2': 'dependencies',
       'hero.chip3': 'local & read-only',
       'hero.chip4': 'bilingual output',
+      'hero.chip5': 'AI clients',
       'hero.fc2': 'Security audit',
       'hero.fc3': 'Read-only',
       'stats.tools': 'MCP tools',
-      'stats.resources': 'resources & 2 prompts',
+      'stats.clients': 'AI clients ready',
+      'stats.resources': 'resources & 4 prompts',
       'stats.os': 'OS builds with installers',
       'stats.local': 'local, zero data leaves',
       'features.eyebrow': 'Why Mendora?',
@@ -156,17 +201,17 @@
       'features.title2': 'not a chatbot',
       'features.sub': 'Mendora does specific jobs: it reads, analyzes and reports. Nothing is ever claimed "fixed" without evidence.',
       'feature1.title': 'MCP Native',
-      'feature1.desc': '4 tools, 2 resources and 2 prompts over STDIO. Works with OpenCode, Claude Desktop, Cursor and any other MCP client.',
+      'feature1.desc': '9 tools, 5 resources and 4 prompts over STDIO. Works with OpenCode, Claude Code, Cursor, VS Code, Gemini CLI and any other MCP client.',
       'feature2.title': 'Read-only & Safe',
       'feature2.desc': 'The server never modifies project files. Every path is confined to the workspace and secret evidence is redacted before display.',
       'feature3.title': 'Zero Dependencies',
-      'feature3.desc': 'A single plain Node.js file — no npm install, no heavy build. Just run node and the server is up.',
+      'feature3.desc': 'Two plain Node.js files — no npm install, no heavy build. Just run node and the server is up.',
       'feature4.title': 'Truly Bilingual EN / FA',
       'feature4.desc': 'Reports, prompts, outputs and the UI are all available in English and Persian with full RTL support.',
       'feature5.title': 'Security Audit',
       'feature5.desc': 'Detects hardcoded keys and tokens, .env and key files, and risky patterns like eval and new Function — with redacted evidence.',
       'feature6.title': '3-OS Desktop App',
-      'feature6.desc': 'Installers for Windows (.exe), macOS (.dmg) and Linux (AppImage / deb / rpm) that bundle the server and run in one click.',
+      'feature6.desc': 'Installers for Windows (.exe), macOS (.dmg) and Linux (AppImage / deb / rpm) with a full project explorer, code preview, copy AI prompt buttons and ready-made client configs.',
       'how.eyebrow': 'How it works',
       'how.title1': 'From your project folder to a',
       'how.title2': 'full report',
@@ -177,11 +222,12 @@
       'step2.desc': 'Detect languages, files, lines, git state, scripts, <code>package.json</code> validity, JS syntax errors and TODO markers.',
       'step3.title': 'Security audit',
       'step3.desc': 'Flag hardcoded keys and tokens, <code>.env</code> and key files, and risky patterns such as <code>eval</code> with severities.',
-      'step4.title': 'Bilingual report',
-      'step4.desc': 'The markdown report is written to <code>~/.mendora/reports/latest.md</code> in English or Persian and shown in the desktop app.',
+      'step4.title': 'Report & AI brief',
+      'step4.desc': 'The markdown report is written to <code>~/.mendora/reports/latest.md</code> in English or Persian — or build a ready-to-paste review brief for your AI agent with <code>mendora_ai_review_brief</code>.',
       'code.copy': 'Copy',
       'code.copied': 'Copied!',
-      'code.note': 'Replace the server path with the real path to your Mendora folder. The same server is bundled inside the desktop installer.',
+      'code.copiedCmd': 'Commands copied!',
+      'code.note': 'Replace the server path with the real path to your Mendora folder. The same server is bundled inside the desktop installer. The install command only merges a client config inside your project.',
       'tools.eyebrow': 'MCP surface',
       'tools.title1': 'The tools your client',
       'tools.title2': 'will see',
@@ -195,28 +241,64 @@
       'tool2.desc': 'package.json validity, missing README/.gitignore, JS syntax errors and TODO/FIXME markers.',
       'tool3.desc': 'Detect hardcoded secrets, .env/key files and risky patterns; evidence is redacted.',
       'tool4.desc': 'Run scan + diagnostics + audit and save a bilingual markdown report to ~/.mendora/reports.',
-      'dl.eyebrow': 'Desktop app',
+      'tool5.desc': 'Full project tree with depth/entry limits: names, types, sizes and file/folder counts.',
+      'tool6.desc': 'Preview a text file inside the workspace; sensitive files (.env, keys) and ignored directories are blocked.',
+      'tool7.desc': 'Search text or a regex across project text files with line numbers and top matches.',
+      'tool8.desc': 'Run diagnostics + audit and build a prioritized markdown review brief to hand to an AI agent (EN/FA).',
+      'tool9.desc': 'Ready-to-copy MCP config for 8 AI clients: OpenCode, Claude Code, Cursor, VS Code, Gemini CLI, Codex, Windsurf and Claude Desktop.',
+      'tools.resourcesLabel': 'MCP resources',
+      'tools.promptsLabel': 'Ready prompts',
+      'agents.eyebrow': 'AI agent integration',
+      'agents.title1': 'Find the issues,',
+      'agents.title2': 'hand them to your AI agent',
+      'agents.sub': 'Mendora is a standard MCP server: point OpenCode, Claude Code, Cursor or any other MCP client at it. Your agent gets the real issue list from Mendora, reads files, searches the code and fixes problems with your approval.',
+      'agents.projectBadge': 'Project config',
+      'agents.globalBadge': 'Global config',
+      'agents.opencode': '<code>--install opencode .</code> merges the Mendora entry into <code>opencode.json</code> in your project.',
+      'agents.claude': 'Creates or updates the project <code>.mcp.json</code> with <code>--install claude .</code>.',
+      'agents.cursor': 'Merges the Mendora entry into <code>.cursor/mcp.json</code>; existing settings are kept.',
+      'agents.vscode': 'Writes <code>.vscode/mcp.json</code> using VS Code’s <code>servers</code> format.',
+      'agents.gemini': 'Adds the Mendora entry to <code>.gemini/settings.json</code> in your project.',
+      'agents.codex': 'Paste the <code>[mcp_servers.mendora]</code> block into <code>~/.codex/config.toml</code>.',
+      'agents.windsurf': 'Update <code>~/.codeium/windsurf/mcp_config.json</code> with the ready-made snippet.',
+      'agents.claudeDesktop': 'Copy the snippet into <code>claude_desktop_config.json</code> and restart the app.',
+      'agents.flow1.title': '1. Scan & audit',
+      'agents.flow1.desc': 'Your agent pulls the real issue list with <code>mendora_collect_diagnostics</code> and <code>mendora_security_audit</code>.',
+      'agents.flow2.title': '2. Ready review brief',
+      'agents.flow2.desc': '<code>mendora_ai_review_brief</code> builds a prioritized markdown task list in your language, ready to paste into the agent chat.',
+      'agents.flow3.title': '3. Read code & fix',
+      'agents.flow3.desc': 'The agent inspects source with <code>mendora_project_tree</code>, <code>mendora_read_file</code> and <code>mendora_search_code</code>, then fixes it.',
+      'agents.flow4.title': '4. Safety first',
+      'agents.flow4.desc': 'Reading <code>.env</code>, key files and sensitive folders is always blocked; secret evidence is redacted.',
+      'agents.side.title': 'Or just use the desktop app',
+      'agents.side.desc': 'The <b>AI Agents</b> tab in the desktop app shows these configs for all 8 clients, copies or installs them into your project in one click, and reports whether each client is already configured. The “Mendora app” mode does not even need Node.js.',
+      'agents.side.li1': 'Full project explorer with tree, filter, syntax-highlighted preview and copy path',
+      'agents.side.li2': '“Copy AI prompt” buttons on Diagnostics and Security Audit',
+      'agents.side.li3': 'Command palette (<kbd>Ctrl</kbd> + <kbd>K</kbd>) to run anything fast',
+      'agents.side.li4': 'Bilingual English/Persian UI with full RTL support',
+      'agents.side.cta': 'Download the desktop app',
+      'dl.eyebrow': 'Desktop app • v0.2.0',
       'dl.title1': 'Whatever OS you are on,',
       'dl.title2': 'install it',
-      'dl.sub': 'All three builds bundle the MCP server — download directly or from GitHub Releases.',
+      'dl.sub': 'v0.2.0 bundles the MCP server, a full project explorer and AI agent connectors on all three platforms — download directly or from GitHub Releases.',
       'dl.yourOs': 'Your OS',
       'dl.win.desc': 'Standard Windows installer with desktop and Start Menu shortcuts, plus a portable ZIP build.',
       'dl.win.btn': 'Download for Windows',
-      'dl.win.alt': 'Portable ZIP: <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-win-x64.zip.part-00" target="_blank" rel="noopener">Part 1</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-win-x64.zip.part-01" target="_blank" rel="noopener">Part 2</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/README.md" target="_blank" rel="noopener">join guide</a>',
-      'dl.mac.desc': 'ZIP builds for Apple Silicon (arm64) and Intel (x64). The app is unsigned: right-click → Open on first launch. A DMG is also produced by the Releases workflow.',
+      'dl.win.alt': 'Portable ZIP: <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-win-x64.zip" target="_blank" rel="noopener">Mendora-0.2.0-win-x64.zip</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">Releases page</a>',
+      'dl.mac.desc': 'DMG and ZIP builds for Apple Silicon (arm64) and Intel (x64). The app is unsigned: right-click → Open on first launch.',
       'dl.mac.btn': 'Download for macOS (Apple Silicon)',
-      'dl.mac.alt': 'Intel: <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-mac-x64.zip" target="_blank" rel="noopener">ZIP (x64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">Releases page</a>',
+      'dl.mac.alt': 'Intel: <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-mac-x64.dmg" target="_blank" rel="noopener">DMG (x64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-mac-arm64.zip" target="_blank" rel="noopener">ZIP (arm64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-mac-x64.zip" target="_blank" rel="noopener">ZIP (x64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">Releases page</a>',
       'dl.linux.desc': '.deb for Ubuntu/Debian, .rpm for Fedora/RHEL and AppImage for every distribution.',
       'dl.linux.btn': 'Download .deb (Ubuntu/Debian)',
-      'dl.linux.alt': 'AppImage: <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-linux-x86_64.AppImage.part-00" target="_blank" rel="noopener">Part 1</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-linux-x86_64.AppImage.part-01" target="_blank" rel="noopener">Part 2</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-linux-x86_64.rpm" target="_blank" rel="noopener">.rpm</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/README.md" target="_blank" rel="noopener">join guide</a>',
-      'dl.note': 'Installers are not commercially signed; on Windows if SmartScreen warns, choose <b>More info → Run anyway</b>, and on macOS right-click → <b>Open</b>. All files are on the <a href="https://github.com/Parsatech0/mendora/releases" target="_blank" rel="noopener">Releases</a> page.',
+      'dl.linux.alt': 'AppImage: <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-linux-x64.AppImage" target="_blank" rel="noopener">Mendora-0.2.0-linux-x64.AppImage</a> · <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-linux-x64.rpm" target="_blank" rel="noopener">.rpm</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">Releases page</a>',
+      'dl.note': 'Installers are not commercially signed; on Windows if SmartScreen warns, choose <b>More info → Run anyway</b>, and on macOS right-click → <b>Open</b>. All files and <code>SHA256SUMS.txt</code> are on the <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">Releases</a> page.',
       'faq.eyebrow': 'FAQ',
       'faq.title1': 'Everything you',
       'faq.title2': 'need to know',
       'faq1.q': 'Does Mendora modify my project files?',
-      'faq1.a': 'No. The current version is strictly read-only: it only reads, analyzes and writes a report under ~/.mendora. Nothing in your project is written, deleted or rewritten.',
+      'faq1.a': 'No. It is strictly read-only toward your project: it reads, analyzes and writes reports under ~/.mendora. The only explicit writes are the local report and installing an AI client config, which only merges an entry into a project config file (such as opencode.json or .mcp.json). No source file is ever modified.',
       'faq2.q': 'How do I connect it to an MCP client?',
-      'faq2.a': 'Add a local server to your client\'s MCP config (opencode.json, Claude Desktop, Cursor…) using the node command and the path to server/mendora-mcp.mjs, and set MENDORA_WORKSPACE to your project folder. A full example is in the How It Works section.',
+      'faq2.a': 'The easiest way: open the AI Agents tab in the desktop app and copy or install the config for OpenCode, Claude Code, Cursor, VS Code or Gemini CLI. From the CLI, <code>node server/mendora-mcp.mjs --install claude .</code> or <code>--config opencode .</code> does the same. For clients with global-only configs (Claude Desktop, Windsurf, Codex) copy the snippet.',
       'faq3.q': 'Does my project data leave my machine?',
       'faq3.a': 'No. The server is fully local and makes no network requests. The only network call on this site is fetching the repository star count from GitHub’s public API.',
       'faq4.q': 'Which operating systems are supported?',
@@ -225,6 +307,8 @@
       'faq5.a': 'Code signing requires a commercial Apple Developer ID and a Windows certificate, which this open-source release does not have. Windows or macOS may show a warning; use "Run anyway" or right-click → Open, or build from source yourself.',
       'faq6.q': 'How is this different from a chatbot?',
       'faq6.a': 'Mendora is an MCP server with well-defined tools and structured JSON output. Every number and finding is extracted from real files and can be verified. It is not a chatbot and never makes unproven claims.',
+      'faq7.q': 'How does it connect to OpenCode, Claude Code and the rest?',
+      'faq7.a': 'Mendora is a standard MCP server over STDIO. Put its config in your client (the desktop app does it in one click) and the agent sees Mendora tools: get a prioritized issue list with mendora_ai_review_brief, inspect code with mendora_project_tree, mendora_read_file and mendora_search_code, then fix problems. 8 clients are supported out of the box, and reading sensitive files such as .env is always blocked.',
       'gh.eyebrow': 'Open source on GitHub',
       'gh.title1': 'If Mendora helped you,',
       'gh.title2': 'give it a star',
@@ -242,26 +326,34 @@
   };
 
   const TYPED = {
-    fa: ['تشخیص بده', 'ممیزی کن', 'گزارش بگیر'],
-    en: ['diagnose', 'audit', 'report'],
+    fa: ['تشخیص بده', 'ممیزی کن', 'گزارش بگیر', 'به AI وصل کن'],
+    en: ['diagnose', 'audit', 'report', 'connect AI'],
   };
 
   const TERM = {
     fa: [
       '<span class="t-prompt">$</span> <span class="t-cmd">node server/mendora-mcp.mjs --report . --lang fa</span>',
-      '<span class="t-dim">[mendora] MCP server v0.1.0 ready over STDIO</span>',
+      '<span class="t-dim">[mendora] MCP server v0.2.0 ready over STDIO</span>',
       '<span dir="rtl" style="display:inline-block"><span class="t-key">← اسکن پروژه</span> — فایل‌ها: 184 · خطوط: 21,904</span>',
       '<span dir="rtl" style="display:inline-block"><span class="t-key">← تشخیص</span> — مشکلات: 3 <span class="t-warn">(1 بالا)</span> · خطای نحوی: 1</span>',
       '<span dir="rtl" style="display:inline-block"><span class="t-key">← ممیزی امنیتی</span> — یافته‌ها: 2 <span class="t-err">(1 بالا)</span> · اسرار پاک‌سازی شد</span>',
       '<span dir="rtl" style="display:inline-block"><span class="t-ok">✓ گزارش ذخیره شد</span> — ~/.mendora/reports/latest.md</span>',
+      '<span class="t-prompt">$</span> <span class="t-cmd">node server/mendora-mcp.mjs --install opencode .</span>',
+      '<span dir="rtl" style="display:inline-block"><span class="t-ok">✓ کانفیگ OpenCode نصب شد</span> — opencode.json</span>',
+      '<span class="t-prompt">$</span> <span class="t-cmd">node server/mendora-mcp.mjs --brief . --lang fa</span>',
+      '<span dir="rtl" style="display:inline-block"><span class="t-key">← خلاصه بازبینی AI</span> — ۳ مشکل اولویت‌دار آماده برای عامل AI</span>',
     ],
     en: [
       '<span class="t-prompt">$</span> <span class="t-cmd">node server/mendora-mcp.mjs --report . --lang en</span>',
-      '<span class="t-dim">[mendora] MCP server v0.1.0 ready over STDIO</span>',
+      '<span class="t-dim">[mendora] MCP server v0.2.0 ready over STDIO</span>',
       '<span class="t-key">→ scan_project</span>         files: 184 · lines: 21,904',
       '<span class="t-key">→ collect_diagnostics</span>  issues: 3 <span class="t-warn">(1 high)</span> · syntax errors: 1',
       '<span class="t-key">→ security_audit</span>       findings: 2 <span class="t-err">(1 high)</span> · secrets redacted',
       '<span class="t-ok">✓ report saved</span>         ~/.mendora/reports/latest.md',
+      '<span class="t-prompt">$</span> <span class="t-cmd">node server/mendora-mcp.mjs --install opencode .</span>',
+      '<span class="t-ok">✓ opencode.json</span>        Mendora added to your project',
+      '<span class="t-prompt">$</span> <span class="t-cmd">node server/mendora-mcp.mjs --brief . --lang en</span>',
+      '<span class="t-key">→ ai_review_brief</span>      issues: 3 · brief ready for your AI agent',
     ],
   };
 
@@ -384,7 +476,7 @@
       return;
     }
     let i = 0;
-    const timings = [300, 420, 520, 480, 460, 520];
+    const timings = [300, 380, 420, 520, 480, 460, 520, 520, 420, 520, 560];
     function next() {
       if (gen !== state.termGeneration) return;
       if (i >= lines.length) {
@@ -699,26 +791,43 @@
       });
     });
 
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+    }
+
     const copyBtn = $('#copyCodeBtn');
     if (copyBtn) {
       copyBtn.addEventListener('click', async () => {
         const pane = $('.code-pane.active');
         if (!pane) return;
-        const text = pane.textContent.trim();
         try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            ta.remove();
-          }
+          await copyToClipboard(pane.textContent.trim());
           toast(t('toast.copied'));
+        } catch (e) {
+          toast(t('toast.copyFail'));
+        }
+      });
+    }
+
+    const copyAgentBtn = $('#copyAgentCmdBtn');
+    if (copyAgentBtn) {
+      copyAgentBtn.addEventListener('click', async () => {
+        const cmd = $('#agentCmd');
+        if (!cmd) return;
+        try {
+          await copyToClipboard(cmd.textContent.trim());
+          toast(t('code.copiedCmd'));
         } catch (e) {
           toast(t('toast.copyFail'));
         }
@@ -802,14 +911,14 @@
   // Marquee duplicate for seamless loop
   // -------------------------------------------------------------------------
   function initMarquee() {
-    const marquee = $('#marquee');
-    if (!marquee) return;
-    const group = $('.marquee-group', marquee);
-    if (group) {
-      const clone = group.cloneNode(true);
-      clone.setAttribute('aria-hidden', 'true');
-      marquee.appendChild(clone);
-    }
+    $$('.marquee').forEach((marquee) => {
+      const group = $('.marquee-group', marquee);
+      if (group && marquee.children.length === 1) {
+        const clone = group.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        marquee.appendChild(clone);
+      }
+    });
   }
 
   // -------------------------------------------------------------------------

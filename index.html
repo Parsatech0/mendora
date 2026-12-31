@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Mendora — تشخیص و ممیزی پروژه با MCP</title>
-  <meta name="description" content="Mendora — سرور MCP سبک، محلی و دوزبانه برای اسکن پروژه، تشخیص مشکلات، ممیزی امنیتی و گزارش مارک‌داون. نسخه دسکتاپ برای ویندوز، مک و لینوکس." />
+  <meta name="description" content="Mendora — سرور MCP سبک، محلی و دوزبانه برای اسکن پروژه، تشخیص مشکلات، ممیزی امنیتی، مرور کامل پروژه، اتصال به OpenCode و Claude Code و گزارش مارک‌داون. اپ دسکتاپ برای ویندوز، مک و لینوکس." />
   <meta property="og:title" content="Mendora — تشخیص و ممیزی پروژه با MCP" />
-  <meta property="og:description" content="سرور MCP سبک، محلی و دوزبانه برای اسکن پروژه، تشخیص، ممیزی امنیتی و گزارش. اپ دسکتاپ برای ویندوز، مک و لینوکس." />
+  <meta property="og:description" content="سرور MCP سبک، محلی و دوزبانه برای اسکن پروژه، تشخیص، ممیزی امنیتی، مرور کامل پروژه و اتصال به عامل‌های AI مثل OpenCode و Claude Code. اپ دسکتاپ برای ویندوز، مک و لینوکس." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://parsatech0.github.io/mendora/" />
   <meta property="og:image" content="https://parsatech0.github.io/mendora/assets/icon.png" />
@@ -49,6 +49,7 @@
         <a href="#features" data-i18n="nav.features">امکانات</a>
         <a href="#how" data-i18n="nav.how">نحوه کار</a>
         <a href="#tools" data-i18n="nav.tools">ابزارها</a>
+        <a href="#agents" data-i18n="nav.agents">اتصال به AI</a>
         <a href="#download" data-i18n="nav.download">دانلود</a>
         <a href="#faq" data-i18n="nav.faq">سوالات</a>
       </nav>
@@ -105,7 +106,8 @@
           </div>
 
           <div class="hero-chips rise" style="--d:.45s">
-            <span class="chip"><b>4</b><span data-i18n="hero.chip1">ابزار MCP</span></span>
+            <span class="chip"><b>9</b><span data-i18n="hero.chip1">ابزار MCP</span></span>
+            <span class="chip"><b>8</b><span data-i18n="hero.chip5">کلاینت AI</span></span>
             <span class="chip"><b>0</b><span data-i18n="hero.chip2">وابستگی</span></span>
             <span class="chip"><b>100%</b><span data-i18n="hero.chip3">محلی و فقط‌خواندنی</span></span>
             <span class="chip"><b>EN / FA</b><span data-i18n="hero.chip4">خروجی دوزبانه</span></span>
@@ -138,18 +140,22 @@
       <div class="container">
         <div class="stats-grid">
           <div class="stat-card reveal" style="--d:.02s">
-            <div class="stat-num grad-text" data-count="4">4</div>
+            <div class="stat-num grad-text" data-count="9">9</div>
             <div class="stat-lbl" data-i18n="stats.tools">ابزار MCP</div>
           </div>
-          <div class="stat-card reveal" style="--d:.08s">
-            <div class="stat-num grad-text" data-count="2">2</div>
-            <div class="stat-lbl" data-i18n="stats.resources">منبع و ۲ پرامپت</div>
+          <div class="stat-card reveal" style="--d:.07s">
+            <div class="stat-num grad-text" data-count="8">8</div>
+            <div class="stat-lbl" data-i18n="stats.clients">کلاینت AI آماده</div>
           </div>
-          <div class="stat-card reveal" style="--d:.14s">
+          <div class="stat-card reveal" style="--d:.12s">
+            <div class="stat-num grad-text" data-count="5">5</div>
+            <div class="stat-lbl" data-i18n="stats.resources">منبع و ۴ پرامپت</div>
+          </div>
+          <div class="stat-card reveal" style="--d:.17s">
             <div class="stat-num grad-text" data-count="3">3</div>
             <div class="stat-lbl" data-i18n="stats.os">سیستم‌عامل با نصب‌کننده</div>
           </div>
-          <div class="stat-card reveal" style="--d:.2s">
+          <div class="stat-card reveal" style="--d:.22s">
             <div class="stat-num grad-text"><span data-count="100">100</span>٪</div>
             <div class="stat-lbl" data-i18n="stats.local">محلی، بدون ارسال داده</div>
           </div>
@@ -163,6 +169,15 @@
             <span><i></i>mendora_collect_diagnostics</span>
             <span><i></i>mendora_security_audit</span>
             <span><i></i>mendora_generate_report</span>
+            <span><i></i>mendora_project_tree</span>
+            <span><i></i>mendora_read_file</span>
+            <span><i></i>mendora_search_code</span>
+            <span><i></i>mendora_ai_review_brief</span>
+            <span><i></i>mendora_ai_client_config</span>
+            <span><i></i>OpenCode</span>
+            <span><i></i>Claude Code</span>
+            <span><i></i>Cursor</span>
+            <span><i></i>Gemini CLI</span>
             <span><i></i>STDIO</span>
             <span><i></i>read-only</span>
             <span><i></i>zero-dependency</span>
@@ -188,7 +203,7 @@
           <article class="feature-card reveal tilt" style="--d:.02s">
             <div class="feature-ico">🔌</div>
             <h3 data-i18n="feature1.title">بومی MCP</h3>
-            <p data-i18n="feature1.desc">۴ ابزار، ۲ منبع و ۲ پرامپت روی STDIO. در OpenCode، Claude Desktop، Cursor و هر کلاینت MCP دیگری کار می‌کند.</p>
+            <p data-i18n="feature1.desc">۹ ابزار، ۵ منبع و ۴ پرامپت روی STDIO. در OpenCode، Claude Code، Cursor، VS Code، Gemini CLI و هر کلاینت MCP دیگری کار می‌کند.</p>
             <span class="feature-tag">STDIO · JSON-RPC</span>
           </article>
 
@@ -202,7 +217,7 @@
           <article class="feature-card reveal tilt" style="--d:.14s">
             <div class="feature-ico">⚡</div>
             <h3 data-i18n="feature3.title">بدون هیچ وابستگی</h3>
-            <p data-i18n="feature3.desc">یک فایل Node.js خالص؛ نه npm install، نه بیلد سنگین. کافی است node را اجرا کنید و سرور بالا می‌آید.</p>
+            <p data-i18n="feature3.desc">دو فایل Node.js خالص؛ نه npm install، نه بیلد سنگین. کافی است node را اجرا کنید و سرور بالا می‌آید.</p>
             <span class="feature-tag">node server/mendora-mcp.mjs</span>
           </article>
 
@@ -223,7 +238,7 @@
           <article class="feature-card reveal tilt" style="--d:.32s">
             <div class="feature-ico">💻</div>
             <h3 data-i18n="feature6.title">اپ دسکتاپ سه‌سیستم‌عاملی</h3>
-            <p data-i18n="feature6.desc">نصب‌کننده ویندوز (exe.)، مک (dmg.) و لینوکس (AppImage / deb / rpm) که سرور را همراه خود دارد و با یک کلیک اجرا می‌شود.</p>
+            <p data-i18n="feature6.desc">نصب‌کننده ویندوز (exe.)، مک (dmg.) و لینوکس (AppImage / deb / rpm) با مرورگر کامل پروژه، پیش‌نمایش کد، کپی پرامپت AI و کانفیگ آمادهٔ کلاینت‌ها.</p>
             <span class="feature-tag">Windows · macOS · Linux</span>
           </article>
         </div>
@@ -265,8 +280,8 @@
             <div class="step-card reveal" style="--d:.2s">
               <div class="step-num">۴</div>
               <div class="step-body">
-                <h3 data-i18n="step4.title">گزارش دوزبانه</h3>
-                <p data-i18n="step4.desc">گزارش مارک‌داون به فارسی یا انگلیسی در <code>~/.mendora/reports/latest.md</code> ذخیره و در اپ دسکتاپ نمایش داده می‌شود.</p>
+                <h3 data-i18n="step4.title">گزارش و خلاصه برای AI</h3>
+                <p data-i18n="step4.desc">گزارش مارک‌داون به فارسی یا انگلیسی در <code>~/.mendora/reports/latest.md</code> ذخیره می‌شود؛ یا با <code>mendora_ai_review_brief</code> یک خلاصه بازبینی آماده برای عامل AI بساز.</p>
               </div>
             </div>
           </div>
@@ -287,6 +302,7 @@
     <span class="k">"mendora"</span>: {
       <span class="k">"type"</span>: <span class="s">"local"</span>,
       <span class="k">"command"</span>: [<span class="s">"node"</span>, <span class="s">"/absolute/path/to/Mendora/server/mendora-mcp.mjs"</span>],
+      <span class="k">"enabled"</span>: <span class="s">true</span>,
       <span class="k">"environment"</span>: {
         <span class="k">"MENDORA_WORKSPACE"</span>: <span class="s">"/absolute/path/to/your/project"</span>,
         <span class="k">"MENDORA_LANG"</span>: <span class="s">"fa"</span>,
@@ -301,12 +317,18 @@
 <span class="f">node</span> server/mendora-mcp.mjs <span class="k">--diagnose</span> .
 <span class="f">node</span> server/mendora-mcp.mjs <span class="k">--audit</span> .
 <span class="f">node</span> server/mendora-mcp.mjs <span class="k">--report</span> . <span class="k">--lang</span> fa
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--brief</span> . <span class="k">--lang</span> fa
+
+<span class="c"># connect an AI coding agent (OpenCode, Claude Code, Cursor…)</span>
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--clients</span> .
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--install</span> opencode .
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--config</span> claude . <span class="k">--lang</span> fa
 
 <span class="c"># or start the MCP server over STDIO</span>
 <span class="f">node</span> server/mendora-mcp.mjs</div>
             <div class="code-note">
               <span>💡</span>
-              <span data-i18n="code.note">مسیر سرور را با مسیر واقعی پوشه Mendora جایگزین کن. همین سرور داخل نصب‌کننده دسکتاپ هم قرار دارد.</span>
+              <span data-i18n="code.note">مسیر سرور را با مسیر واقعی پوشه Mendora جایگزین کن. همین سرور داخل نصب‌کننده دسکتاپ هم قرار دارد. دستور install فقط کانفیگ کلاینت را داخل پروژه ادغام می‌کند.</span>
             </div>
           </div>
         </div>
@@ -352,8 +374,190 @@
                 <td data-label="Description" data-i18n="tool4.desc">اجرای کامل اسکن + تشخیص + ممیزی و ذخیره گزارش مارک‌داون دوزبانه در ~/.mendora/reports.</td>
                 <td data-label="Access"><span class="badge badge-amber" data-i18n="tools.writesReport">فقط گزارش محلی</span></td>
               </tr>
+              <tr>
+                <td data-label="Tool"><span class="tool-name">mendora_project_tree</span></td>
+                <td data-label="Description" data-i18n="tool5.desc">درخت کامل پروژه با محدودیت عمق و تعداد: نام، نوع، حجم و شمارش فایل‌ها و پوشه‌ها.</td>
+                <td data-label="Access"><span class="badge badge-green" data-i18n="tools.readonly">فقط‌خواندنی</span></td>
+              </tr>
+              <tr>
+                <td data-label="Tool"><span class="tool-name">mendora_read_file</span></td>
+                <td data-label="Description" data-i18n="tool6.desc">پیش‌نمایش متن یک فایل داخل فضای کاری؛ فایل‌های حساس مثل env. و کلیدها و پوشه‌های نادیده‌گرفته‌شده مسدودند.</td>
+                <td data-label="Access"><span class="badge badge-green" data-i18n="tools.readonly">فقط‌خواندنی</span></td>
+              </tr>
+              <tr>
+                <td data-label="Tool"><span class="tool-name">mendora_search_code</span></td>
+                <td data-label="Description" data-i18n="tool7.desc">جست‌وجوی متن یا الگوی regex در فایل‌های متنی پروژه همراه با شماره خط و بهترین نتیجه‌ها.</td>
+                <td data-label="Access"><span class="badge badge-green" data-i18n="tools.readonly">فقط‌خواندنی</span></td>
+              </tr>
+              <tr>
+                <td data-label="Tool"><span class="tool-name">mendora_ai_review_brief</span></td>
+                <td data-label="Description" data-i18n="tool8.desc">اجرای تشخیص و ممیزی و ساخت خلاصه بازبینی اولویت‌دار مارک‌داون برای دادن به عامل AI (فارسی/انگلیسی).</td>
+                <td data-label="Access"><span class="badge badge-green" data-i18n="tools.readonly">فقط‌خواندنی</span></td>
+              </tr>
+              <tr>
+                <td data-label="Tool"><span class="tool-name">mendora_ai_client_config</span></td>
+                <td data-label="Description" data-i18n="tool9.desc">کانفیگ آمادهٔ MCP برای ۸ کلاینت AI: OpenCode، Claude Code، Cursor، VS Code، Gemini CLI، Codex، Windsurf و Claude Desktop.</td>
+                <td data-label="Access"><span class="badge badge-green" data-i18n="tools.readonly">فقط‌خواندنی</span></td>
+              </tr>
             </tbody>
           </table>
+        </div>
+
+        <div class="surface-strip reveal">
+          <div class="surface-col">
+            <span class="surface-label" data-i18n="tools.resourcesLabel">منابع MCP</span>
+            <span class="surface-chips">
+              <code>mendora://project/summary</code>
+              <code>mendora://project/tree</code>
+              <code>mendora://project/issues</code>
+              <code>mendora://agents/config</code>
+              <code>mendora://reports/latest</code>
+            </span>
+          </div>
+          <div class="surface-col">
+            <span class="surface-label" data-i18n="tools.promptsLabel">پرامپت‌های آماده</span>
+            <span class="surface-chips">
+              <code>full_project_diagnosis</code>
+              <code>security_review</code>
+              <code>fix_issues_with_ai</code>
+              <code>explain_project</code>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= AI Agents ================= -->
+    <section class="section agents-section" id="agents">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow" data-i18n="agents.eyebrow">اتصال به هوش مصنوعی</span>
+          <h2 class="section-title"><span data-i18n="agents.title1">مشکلات را پیدا کن،</span> <span class="grad-text" data-i18n="agents.title2">به عامل AI بده تا رفع کند</span></h2>
+          <p class="section-sub" data-i18n="agents.sub">مندورا یک سرور MCP استاندارد است: کافی است به OpenCode، Claude Code، Cursor یا هر کلاینت MCP دیگری وصلش کنی. عامل تو فهرست مشکلات را از مندورا می‌گیرد، فایل‌ها را می‌خواند، دنبال کد می‌گردد و با اجازهٔ خودت اصلاحش می‌کند.</p>
+        </div>
+
+        <div class="agent-grid">
+          <article class="agent-card reveal tilt" style="--d:.02s">
+            <div class="agent-top"><span class="agent-ico">◆</span><span class="agent-badge" data-i18n="agents.projectBadge">کانفیگ پروژه</span></div>
+            <h3>OpenCode</h3>
+            <p data-i18n="agents.opencode">دستور <code>--install opencode .</code> ورودی مندورا را داخل <code>opencode.json</code> پروژه ادغام می‌کند.</p>
+          </article>
+          <article class="agent-card reveal tilt" style="--d:.05s">
+            <div class="agent-top"><span class="agent-ico">✱</span><span class="agent-badge" data-i18n="agents.projectBadge">کانفیگ پروژه</span></div>
+            <h3>Claude Code</h3>
+            <p data-i18n="agents.claude">فایل <code>.mcp.json</code> پروژه با دستور <code>--install claude .</code> ساخته یا به‌روز می‌شود.</p>
+          </article>
+          <article class="agent-card reveal tilt" style="--d:.08s">
+            <div class="agent-top"><span class="agent-ico">▲</span><span class="agent-badge" data-i18n="agents.projectBadge">کانفیگ پروژه</span></div>
+            <h3>Cursor</h3>
+            <p data-i18n="agents.cursor">ورودی مندورا در <code>.cursor/mcp.json</code> پروژه ادغام می‌شود؛ تنظیمات قبلی حفظ می‌شوند.</p>
+          </article>
+          <article class="agent-card reveal tilt" style="--d:.11s">
+            <div class="agent-top"><span class="agent-ico">⬡</span><span class="agent-badge" data-i18n="agents.projectBadge">کانفیگ پروژه</span></div>
+            <h3>VS Code (Copilot)</h3>
+            <p data-i18n="agents.vscode">فایل <code>.vscode/mcp.json</code> با ساختار <code>servers</code> مخصوص VS Code نوشته می‌شود.</p>
+          </article>
+          <article class="agent-card reveal tilt" style="--d:.14s">
+            <div class="agent-top"><span class="agent-ico">✦</span><span class="agent-badge" data-i18n="agents.projectBadge">کانفیگ پروژه</span></div>
+            <h3>Gemini CLI</h3>
+            <p data-i18n="agents.gemini">ورودی مندورا در <code>.gemini/settings.json</code> پروژه قرار می‌گیرد.</p>
+          </article>
+          <article class="agent-card reveal tilt" style="--d:.17s">
+            <div class="agent-top"><span class="agent-ico">❯</span><span class="agent-badge amber" data-i18n="agents.globalBadge">کانفیگ سراسری</span></div>
+            <h3>Codex CLI</h3>
+            <p data-i18n="agents.codex">قطعهٔ <code>[mcp_servers.mendora]</code> را در <code>~/.codex/config.toml</code> بچسبان.</p>
+          </article>
+          <article class="agent-card reveal tilt" style="--d:.2s">
+            <div class="agent-top"><span class="agent-ico">≋</span><span class="agent-badge amber" data-i18n="agents.globalBadge">کانفیگ سراسری</span></div>
+            <h3>Windsurf</h3>
+            <p data-i18n="agents.windsurf">فایل <code>~/.codeium/windsurf/mcp_config.json</code> را با قطعهٔ آماده به‌روز کن.</p>
+          </article>
+          <article class="agent-card reveal tilt" style="--d:.23s">
+            <div class="agent-top"><span class="agent-ico">✳</span><span class="agent-badge amber" data-i18n="agents.globalBadge">کانفیگ سراسری</span></div>
+            <h3>Claude Desktop</h3>
+            <p data-i18n="agents.claudeDesktop">قطعهٔ <code>claude_desktop_config.json</code> را کپی کن و بعد از ری‌استارت اپ استفاده کن.</p>
+          </article>
+        </div>
+
+        <div class="agents-flow">
+          <div class="agents-flow-card reveal" style="--d:.02s">
+            <span class="agents-flow-ico">⌕</span>
+            <h4 data-i18n="agents.flow1.title">۱. اسکن و ممیزی</h4>
+            <p data-i18n="agents.flow1.desc">عامل AI با <code>mendora_collect_diagnostics</code> و <code>mendora_security_audit</code> فهرست واقعی مشکلات را می‌گیرد.</p>
+          </div>
+          <div class="agents-flow-card reveal" style="--d:.08s">
+            <span class="agents-flow-ico">✦</span>
+            <h4 data-i18n="agents.flow2.title">۲. خلاصه بازبینی آماده</h4>
+            <p data-i18n="agents.flow2.desc"><code>mendora_ai_review_brief</code> یک تسک‌لیست اولویت‌دار مارک‌داون به زبان تو می‌سازد؛ آمادهٔ کپی در چت عامل.</p>
+          </div>
+          <div class="agents-flow-card reveal" style="--d:.14s">
+            <span class="agents-flow-ico">▦</span>
+            <h4 data-i18n="agents.flow3.title">۳. خواندن کد و رفع مشکل</h4>
+            <p data-i18n="agents.flow3.desc">عامل با <code>mendora_project_tree</code>، <code>mendora_read_file</code> و <code>mendora_search_code</code> کد را می‌بیند و اصلاح می‌کند.</p>
+          </div>
+          <div class="agents-flow-card reveal" style="--d:.2s">
+            <span class="agents-flow-ico">⛨</span>
+            <h4 data-i18n="agents.flow4.title">۴. امنیت در جای اول</h4>
+            <p data-i18n="agents.flow4.desc">خواندن <code>.env</code>، فایل‌های کلید و پوشه‌های حساس همیشه مسدود است؛ شواهد اسرار هم پاک‌سازی می‌شوند.</p>
+          </div>
+        </div>
+
+        <div class="agents-cli-wrap">
+          <div class="agents-cli reveal">
+            <div class="agents-cli-bar">
+              <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+              <span class="agents-cli-title">mendora-mcp — AI client setup</span>
+              <button type="button" class="copy-btn" id="copyAgentCmdBtn">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                <span data-i18n="code.copy">کپی</span>
+              </button>
+            </div>
+            <pre class="agents-cli-code" id="agentCmd"><span class="c"># 1) see supported clients + whether each one is configured</span>
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--clients</span> .
+
+<span class="c"># 2) print a ready-to-copy config without writing any file</span>
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--config</span> claude . <span class="k">--lang</span> fa
+
+<span class="c"># 3) merge Mendora into a project-local client config</span>
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--install</span> cursor .
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--install</span> vscode .
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--install</span> gemini .
+
+<span class="c"># 4) produce a prioritized review brief for your agent</span>
+<span class="f">node</span> server/mendora-mcp.mjs <span class="k">--brief</span> . <span class="k">--lang</span> fa</pre>
+          </div>
+          <div class="agents-side reveal" style="--d:.08s">
+            <h3 data-i18n="agents.side.title">یا فقط از اپ دسکتاپ استفاده کن</h3>
+            <p data-i18n="agents.side.desc">تب <b>«اتصال به AI»</b> در اپ دسکتاپ همین کانفیگ‌ها را برای هر ۸ کلاینت نشان می‌دهد؛ با یک کلیک کپی یا داخل پروژه نصب می‌کند و وضعیت پیکربندی هر کلاینت را هم نشان می‌دهد. حالت «اپ مندورا» حتی به Node.js هم نیاز ندارد.</p>
+            <ul class="agents-side-list">
+              <li data-i18n="agents.side.li1">مرورگر کامل پروژه با درخت، فیلتر، پیش‌نمایش کد رنگی و کپی مسیر</li>
+              <li data-i18n="agents.side.li2">دکمهٔ «کپی پرامپت AI» در صفحه‌های تشخیص و ممیزی امنیتی</li>
+              <li data-i18n="agents.side.li3">پالت دستور با <kbd>Ctrl</kbd> + <kbd>K</kbd> برای اجرای سریع همه‌چیز</li>
+              <li data-i18n="agents.side.li4">رابط دوزبانه انگلیسی/فارسی با RTL کامل</li>
+            </ul>
+            <a href="#download" class="btn btn-primary magnetic" data-i18n="agents.side.cta">دانلود اپ دسکتاپ</a>
+          </div>
+        </div>
+
+        <div class="ticker agents-ticker" aria-hidden="true">
+          <div class="marquee">
+            <div class="marquee-group">
+              <span><i></i>OpenCode</span>
+              <span><i></i>Claude Code</span>
+              <span><i></i>Cursor</span>
+              <span><i></i>VS Code Copilot</span>
+              <span><i></i>Gemini CLI</span>
+              <span><i></i>Codex CLI</span>
+              <span><i></i>Windsurf</span>
+              <span><i></i>Claude Desktop</span>
+              <span><i></i>MCP · STDIO</span>
+              <span><i></i>mendora_ai_review_brief</span>
+              <span><i></i>mendora_project_tree</span>
+              <span><i></i>mendora_read_file</span>
+              <span><i></i>mendora_search_code</span>
+              <span><i></i>mendora_ai_client_config</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -362,9 +566,9 @@
     <section class="section download-section" id="download">
       <div class="container">
         <div class="download-box reveal">
-          <span class="section-eyebrow" data-i18n="dl.eyebrow">اپ دسکتاپ</span>
+          <span class="section-eyebrow" data-i18n="dl.eyebrow">اپ دسکتاپ • نسخه v0.2.0</span>
           <h2 class="section-title"><span data-i18n="dl.title1">روی هر سیستمی که هستی،</span> <span class="grad-text" data-i18n="dl.title2">نصبش کن</span></h2>
-          <p class="section-sub" data-i18n="dl.sub">هر سه نسخه سرور MCP را همراه دارند؛ دانلود مستقیم یا از صفحه GitHub Releases.</p>
+          <p class="section-sub" data-i18n="dl.sub">نسخه v0.2.0 برای هر سه سیستم‌عامل سرور MCP، مرورگر کامل پروژه و اتصال به عامل‌های AI را همراه دارد؛ دانلود مستقیم یا از صفحه GitHub Releases.</p>
 
           <div class="os-grid">
             <div class="os-card reveal" data-os="win" style="--d:.04s">
@@ -379,8 +583,8 @@
                 </div>
               </div>
               <p data-i18n="dl.win.desc">نصب‌کننده استاندارد ویندوز با ساخت میان‌بر دسکتاپ و منوی استارت، به‌همراه نسخه پرتابل ZIP.</p>
-              <a class="btn btn-primary btn-sm" href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-Setup-0.1.0-win-x64.exe" target="_blank" rel="noopener" data-i18n="dl.win.btn">دانلود برای ویندوز</a>
-              <p class="dl-alt" data-i18n-html="dl.win.alt">ZIP پرتابل: <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-win-x64.zip.part-00" target="_blank" rel="noopener">بخش ۱</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-win-x64.zip.part-01" target="_blank" rel="noopener">بخش ۲</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/README.md" target="_blank" rel="noopener">راهنمای ترکیب</a></p>
+              <a class="btn btn-primary btn-sm" href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-Setup-0.2.0-win-x64.exe" target="_blank" rel="noopener" data-i18n="dl.win.btn">دانلود برای ویندوز</a>
+              <p class="dl-alt" data-i18n-html="dl.win.alt">ZIP پرتابل: <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-win-x64.zip" target="_blank" rel="noopener">Mendora-0.2.0-win-x64.zip</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">صفحه Releases</a></p>
             </div>
 
             <div class="os-card reveal" data-os="mac" style="--d:.1s">
@@ -391,12 +595,12 @@
                 </div>
                 <div>
                   <div class="os-name">macOS</div>
-                  <div class="os-ext">.zip · Intel &amp; Apple Silicon</div>
+                  <div class="os-ext">.dmg · .zip · Intel &amp; Apple Silicon</div>
                 </div>
               </div>
-              <p data-i18n="dl.mac.desc">نسخه ZIP برای Apple Silicon (arm64) و Intel (x64). برنامه امضای تجاری ندارد؛ بار اول کلیک راست → Open. DMG هم توسط ورک‌فلو Releases ساخته می‌شود.</p>
-              <a class="btn btn-primary btn-sm" href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-mac-arm64.zip" target="_blank" rel="noopener" data-i18n="dl.mac.btn">دانلود برای مک (Apple Silicon)</a>
-              <p class="dl-alt" data-i18n-html="dl.mac.alt">Intel: <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-mac-x64.zip" target="_blank" rel="noopener">ZIP (x64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">صفحه Releases</a></p>
+              <p data-i18n="dl.mac.desc">نصب‌کننده DMG و نسخه ZIP برای Apple Silicon (arm64) و Intel (x64). برنامه امضای تجاری ندارد؛ بار اول کلیک راست → Open.</p>
+              <a class="btn btn-primary btn-sm" href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-mac-arm64.dmg" target="_blank" rel="noopener" data-i18n="dl.mac.btn">دانلود برای مک (Apple Silicon)</a>
+              <p class="dl-alt" data-i18n-html="dl.mac.alt">Intel: <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-mac-x64.dmg" target="_blank" rel="noopener">DMG (x64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-mac-arm64.zip" target="_blank" rel="noopener">ZIP (arm64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-mac-x64.zip" target="_blank" rel="noopener">ZIP (x64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">صفحه Releases</a></p>
             </div>
 
             <div class="os-card reveal" data-os="linux" style="--d:.16s">
@@ -411,12 +615,12 @@
                 </div>
               </div>
               <p data-i18n="dl.linux.desc">بسته deb. برای اوبونتو/دبیان، بسته rpm. برای فدورا/ردهت و AppImage برای همه توزیع‌ها.</p>
-              <a class="btn btn-primary btn-sm" href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-linux-amd64.deb" target="_blank" rel="noopener" data-i18n="dl.linux.btn">دانلود .deb (اوبونتو/دبیان)</a>
-              <p class="dl-alt" data-i18n-html="dl.linux.alt">AppImage: <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-linux-x86_64.AppImage.part-00" target="_blank" rel="noopener">بخش ۱</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-linux-x86_64.AppImage.part-01" target="_blank" rel="noopener">بخش ۲</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/Mendora-0.1.0-linux-x86_64.rpm" target="_blank" rel="noopener">.rpm</a> · <a href="https://github.com/Parsatech0/mendora/raw/downloads/README.md" target="_blank" rel="noopener">راهنمای ترکیب</a></p>
+              <a class="btn btn-primary btn-sm" href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-linux-x64.deb" target="_blank" rel="noopener" data-i18n="dl.linux.btn">دانلود .deb (اوبونتو/دبیان)</a>
+              <p class="dl-alt" data-i18n-html="dl.linux.alt">AppImage: <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-linux-x64.AppImage" target="_blank" rel="noopener">Mendora-0.2.0-linux-x64.AppImage</a> · <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-linux-x64.rpm" target="_blank" rel="noopener">.rpm</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">صفحه Releases</a></p>
             </div>
           </div>
 
-          <p class="dl-note" data-i18n-html="dl.note">نصب‌کننده‌ها امضای تجاری ندارند؛ در ویندوز اگر SmartScreen هشدار داد <b>More info → Run anyway</b> و در مک کلیک راست → <b>Open</b> را بزنید. همه فایل‌ها در صفحه <a href="https://github.com/Parsatech0/mendora/releases" target="_blank" rel="noopener">Releases</a> موجودند.</p>
+          <p class="dl-note" data-i18n-html="dl.note">نصب‌کننده‌ها امضای تجاری ندارند؛ در ویندوز اگر SmartScreen هشدار داد <b>More info → Run anyway</b> و در مک کلیک راست → <b>Open</b> را بزنید. همه فایل‌ها و <code>SHA256SUMS.txt</code> در صفحه <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">Releases</a> موجودند.</p>
         </div>
       </div>
     </section>
@@ -432,11 +636,11 @@
         <div class="faq-list">
           <div class="faq-item reveal">
             <button type="button" class="faq-q"><span data-i18n="faq1.q">آیا مندورا فایل‌های پروژه را تغییر می‌دهد؟</span><span class="plus">+</span></button>
-            <div class="faq-a"><p data-i18n="faq1.a">خیر. نسخه فعلی کاملاً فقط‌خواندنی است: فقط می‌خواند، تحلیل می‌کند و در پوشه ~/.mendora گزارش ذخیره می‌کند. هیچ فایلی در پروژه شما نوشته، حذف یا بازنویسی نمی‌شود.</p></div>
+            <div class="faq-a"><p data-i18n="faq1.a">خیر. برای خود پروژه فقط‌خواندنی است: می‌خواند، تحلیل می‌کند و در ~/.mendora گزارش ذخیره می‌کند. تنها نوشتن‌ها دو مورد صریح‌اند: گزارش محلی، و نصب کانفیگ کلاینت AI که فقط فایل کانفیگ پروژه (مثل opencode.json یا .mcp.json) را با ادغام به‌روز می‌کند. هیچ فایل سورسی تغییر نمی‌کند.</p></div>
           </div>
           <div class="faq-item reveal">
             <button type="button" class="faq-q"><span data-i18n="faq2.q">چطور به کلاینت MCP وصلش کنم؟</span><span class="plus">+</span></button>
-            <div class="faq-a"><p data-i18n="faq2.a">در تنظیمات MCP کلاینت (مثل opencode.json، Claude Desktop یا Cursor) یک سرور local با دستور node و مسیر server/mendora-mcp.mjs اضافه کنید و متغیر MENDORA_WORKSPACE را روی پوشه پروژه بگذارید. نمونه کامل در بخش «نحوه کار» آمده است.</p></div>
+            <div class="faq-a"><p data-i18n="faq2.a">ساده‌ترین راه: در اپ دسکتاپ تب «اتصال به AI» را باز کن و کانفیگ OpenCode، Claude Code، Cursor، VS Code یا Gemini CLI را کپی یا داخل پروژه نصب کن. از خط فرمان هم <code>node server/mendora-mcp.mjs --install claude .</code> یا <code>--config opencode .</code> همین کار را می‌کند. برای کلاینت‌هایی مثل Claude Desktop و Windsurf کانفیگ را کپی کن.</p></div>
           </div>
           <div class="faq-item reveal">
             <button type="button" class="faq-q"><span data-i18n="faq3.q">آیا داده‌های پروژه‌ام جایی ارسال می‌شود؟</span><span class="plus">+</span></button>
@@ -453,6 +657,10 @@
           <div class="faq-item reveal">
             <button type="button" class="faq-q"><span data-i18n="faq6.q">تفاوتش با یک چت‌بات چیست؟</span><span class="plus">+</span></button>
             <div class="faq-a"><p data-i18n="faq6.a">مندورا یک سرور MCP است که ابزارهای مشخص و خروجی ساخت‌یافته JSON دارد؛ هر عدد و یافته از دل فایل‌های واقعی پروژه استخراج می‌شود و قابل بررسی است. چت‌بات نیست و ادعای بی‌مدرک نمی‌کند.</p></div>
+          </div>
+          <div class="faq-item reveal">
+            <button type="button" class="faq-q"><span data-i18n="faq7.q">چطور به OpenCode، Claude Code و بقیه وصل می‌شود؟</span><span class="plus">+</span></button>
+            <div class="faq-a"><p data-i18n="faq7.a">مندورا یک سرور MCP استاندارد روی STDIO است. کافی است کانفیگ آن را در کلاینت قرار بدهی (اپ دسکتاپ این کار را با یک کلیک انجام می‌دهد) تا عامل AI ابزارهای مندورا را ببیند: با mendora_ai_review_brief فهرست اولویت‌دار مشکلات را بگیرد، با mendora_project_tree و mendora_read_file و mendora_search_code کد را بخواند و مشکل‌ها را رفع کند. ۸ کلاینت آماده پشتیبانی می‌شوند و خواندن فایل‌های حساس مثل .env همیشه مسدود است.</p></div>
           </div>
         </div>
       </div>
