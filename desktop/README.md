@@ -10,7 +10,7 @@ Built automatically by `.github/workflows/release.yml` on every `v*` tag and upl
 | --- | --- |
 | Windows (x64) | `Mendora-Setup-<version>-win-x64.exe` (NSIS installer), `Mendora-<version>-win-x64.zip` |
 | macOS (x64 + arm64) | `Mendora-<version>-mac-x64.dmg`, `Mendora-<version>-mac-arm64.dmg`, `.zip` |
-| Linux (x64) | `Mendora-<version>-linux-x64.AppImage`, `.deb`, `.rpm` |
+| Linux (x64) | `Mendora-<version>-linux-x86_64.AppImage`, `Mendora-<version>-linux-amd64.deb`, `Mendora-<version>-linux-x86_64.rpm` |
 
 Current version: **v0.2.0**.
 
