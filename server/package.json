@@ -1,6 +1,6 @@
 {
   "name": "@mendora/mcp-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Mendora — lightweight, zero-dependency MCP server for project scan, diagnostics, security audit and bilingual reports.",
   "type": "module",
   "bin": {

@@ -27,6 +27,9 @@
         <button class="nav-item active" data-view="dashboard">
           <span class="nav-ico">◈</span><span data-i18n="nav.dashboard">Dashboard</span>
         </button>
+        <button class="nav-item" data-view="project">
+          <span class="nav-ico">▦</span><span data-i18n="nav.project">Project Explorer</span>
+        </button>
         <button class="nav-item" data-view="scan">
           <span class="nav-ico">⌕</span><span data-i18n="nav.scan">Project Scan</span>
         </button>
@@ -35,6 +38,9 @@
         </button>
         <button class="nav-item" data-view="security">
           <span class="nav-ico">⛨</span><span data-i18n="nav.security">Security Audit</span>
+        </button>
+        <button class="nav-item" data-view="ai">
+          <span class="nav-ico">✦</span><span data-i18n="nav.ai">AI Agents</span>
         </button>
         <button class="nav-item" data-view="report">
           <span class="nav-ico">▤</span><span data-i18n="nav.report">Report</span>
@@ -64,9 +70,14 @@
             <button class="btn btn-primary" id="applyBtn" data-i18n="workspace.apply">Open</button>
           </div>
         </div>
-        <button class="btn btn-ghost" id="refreshBtn" title="Refresh">
-          <span data-i18n="workspace.refresh">Refresh</span>
-        </button>
+        <div class="top-actions">
+          <button class="btn btn-ghost" id="paletteBtn" title="Command palette">
+            <span data-i18n="palette.open">Commands</span> <kbd>Ctrl K</kbd>
+          </button>
+          <button class="btn btn-ghost" id="refreshBtn" title="Refresh">
+            <span data-i18n="workspace.refresh">Refresh</span>
+          </button>
+        </div>
       </header>
 
       <!-- Dashboard -->
@@ -102,6 +113,18 @@
             <p data-i18n="card.report.desc">Runs everything and saves a bilingual markdown report to ~/.mendora/reports.</p>
             <button class="btn btn-primary run-btn" data-tool="mendora_generate_report" data-i18n="action.runReport">Generate report</button>
           </article>
+          <article class="card card-quick">
+            <div class="card-ico">▦</div>
+            <h3 data-i18n="card.project.title">Project Explorer</h3>
+            <p data-i18n="card.project.desc">Browse the entire project tree and preview any source file inside the app.</p>
+            <button class="btn btn-ghost goto-btn" data-goto="project" data-i18n="action.openExplorer">Open explorer</button>
+          </article>
+          <article class="card card-quick">
+            <div class="card-ico">✦</div>
+            <h3 data-i18n="card.ai.title">Connect AI Agents</h3>
+            <p data-i18n="card.ai.desc">Copy MCP configs for OpenCode, Claude Code, Cursor and more, or hand the issue list to your agent.</p>
+            <button class="btn btn-ghost goto-btn" data-goto="ai" data-i18n="action.openAi">Open AI agents</button>
+          </article>
         </div>
 
         <div class="stats" id="statsRow">
@@ -109,6 +132,42 @@
           <div class="stat"><div class="stat-val" id="statLines">—</div><div class="stat-lbl" data-i18n="stats.lines">Lines</div></div>
           <div class="stat"><div class="stat-val" id="statIssues">—</div><div class="stat-lbl" data-i18n="stats.issues">Diagnostic issues</div></div>
           <div class="stat"><div class="stat-val" id="statFindings">—</div><div class="stat-lbl" data-i18n="stats.findings">Security findings</div></div>
+        </div>
+      </section>
+
+      <!-- Project Explorer -->
+      <section class="view" id="view-project">
+        <div class="view-head">
+          <div>
+            <h2 data-i18n="nav.project">Project Explorer</h2>
+            <p class="view-sub" data-i18n="project.sub">The whole project inside the app — browse the tree and preview files. Read-only.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-ghost" id="treeRefreshBtn" data-i18n="project.reload">Reload tree</button>
+          </div>
+        </div>
+        <div class="explorer-stats" id="treeStats"></div>
+        <div class="explorer">
+          <aside class="tree-panel">
+            <div class="tree-search-wrap">
+              <input id="treeSearch" class="ws-input tree-search" type="search" spellcheck="false" autocomplete="off" placeholder="Filter files…" />
+            </div>
+            <div class="tree" id="treeList"></div>
+          </aside>
+          <section class="file-panel">
+            <div class="file-head">
+              <div class="file-head-info">
+                <div class="file-path" id="filePath">No file selected</div>
+                <div class="file-meta" id="fileMeta"></div>
+              </div>
+              <div class="file-actions">
+                <button class="btn btn-ghost btn-sm" id="fileCopyPathBtn" data-i18n="file.copyPath" disabled>Copy path</button>
+                <button class="btn btn-ghost btn-sm" id="fileRevealBtn" data-i18n="file.reveal" disabled>Reveal</button>
+                <button class="btn btn-ghost btn-sm" id="fileCopyBtn" data-i18n="file.copyContent" disabled>Copy file</button>
+              </div>
+            </div>
+            <div class="file-body" id="fileBody"><div class="empty" data-i18n="file.empty">Select a file from the tree to preview it.</div></div>
+          </section>
         </div>
       </section>
 
@@ -124,7 +183,10 @@
       <section class="view" id="view-diagnostics">
         <div class="view-head">
           <h2 data-i18n="nav.diagnostics">Diagnostics</h2>
-          <button class="btn btn-ghost run-btn" data-tool="mendora_collect_diagnostics" data-i18n="action.runDiag">Run diagnostics</button>
+          <div class="head-actions">
+            <button class="btn btn-ghost brief-btn" data-focus="diagnostics" data-copy="true" data-i18n="action.copyAiPrompt">Copy AI prompt</button>
+            <button class="btn btn-ghost run-btn" data-tool="mendora_collect_diagnostics" data-i18n="action.runDiag">Run diagnostics</button>
+          </div>
         </div>
         <div class="result-panel" id="res-diagnostics"><div class="empty" data-i18n="out.empty">No result yet. Run the tool to see output here.</div></div>
       </section>
@@ -132,9 +194,52 @@
       <section class="view" id="view-security">
         <div class="view-head">
           <h2 data-i18n="nav.security">Security Audit</h2>
-          <button class="btn btn-ghost run-btn" data-tool="mendora_security_audit" data-i18n="action.runAudit">Run audit</button>
+          <div class="head-actions">
+            <button class="btn btn-ghost brief-btn" data-focus="security" data-copy="true" data-i18n="action.copyAiPrompt">Copy AI prompt</button>
+            <button class="btn btn-ghost run-btn" data-tool="mendora_security_audit" data-i18n="action.runAudit">Run audit</button>
+          </div>
         </div>
         <div class="result-panel" id="res-security"><div class="empty" data-i18n="out.empty">No result yet. Run the tool to see output here.</div></div>
+      </section>
+
+      <!-- AI Agents -->
+      <section class="view" id="view-ai">
+        <div class="view-head">
+          <div>
+            <h2 data-i18n="nav.ai">AI Agents</h2>
+            <p class="view-sub" data-i18n="ai.sub">Mendora is an MCP server. Point OpenCode, Claude Code, Cursor or any MCP client at it and your agent can list issues, inspect files and fix them.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-ghost" id="aiReloadBtn" data-i18n="ai.reload">Reload configs</button>
+          </div>
+        </div>
+
+        <div class="ai-mode-row">
+          <span class="ai-mode-label" data-i18n="ai.mode.label">Command used in configs</span>
+          <div class="segmented" id="aiModeSwitch">
+            <button data-mode="app" class="active" data-i18n="ai.mode.app">Mendora app (no Node.js needed)</button>
+            <button data-mode="node" data-i18n="ai.mode.node">Node.js</button>
+          </div>
+        </div>
+
+        <div class="ai-layout">
+          <div class="ai-clients" id="aiClients"></div>
+          <div class="ai-detail" id="aiDetail"><div class="empty" data-i18n="ai.loading">Loading client configs…</div></div>
+        </div>
+
+        <div class="brief-panel">
+          <div class="brief-head">
+            <div>
+              <h3 data-i18n="ai.brief.title">Hand the issues to your AI agent</h3>
+              <p class="view-sub" data-i18n="ai.brief.sub">Runs diagnostics and the security audit, then builds a prioritized, ready-to-paste review brief in your language.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-ghost" id="copyBriefBtn" data-i18n="ai.brief.copy" disabled>Copy brief</button>
+              <button class="btn btn-primary brief-btn" data-focus="all" data-copy="false" data-i18n="action.aiBrief">Generate review brief</button>
+            </div>
+          </div>
+          <div class="result-panel brief-md" id="res-aiBrief"><div class="empty" data-i18n="ai.brief.empty">No brief yet. Click "Generate review brief".</div></div>
+        </div>
       </section>
 
       <section class="view" id="view-report">
@@ -150,6 +255,19 @@
 
       <div class="toast" id="toast" role="status"></div>
     </main>
+  </div>
+
+  <!-- Command palette -->
+  <div class="palette-overlay" id="paletteOverlay" hidden>
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+      <input id="paletteInput" class="palette-input" type="text" spellcheck="false" autocomplete="off" placeholder="Type a command…" />
+      <div class="palette-list" id="paletteList"></div>
+      <div class="palette-foot">
+        <span class="palette-key">↑↓</span> <span data-i18n="palette.nav">Navigate</span>
+        <span class="palette-key">Enter</span> <span data-i18n="palette.run">Run</span>
+        <span class="palette-key">Esc</span> <span data-i18n="palette.close">Close</span>
+      </div>
+    </div>
   </div>
   <script src="renderer.js"></script>
 </body>

@@ -8,19 +8,29 @@
  *   - mendora_collect_diagnostics: package.json, missing files, JS syntax, TODOs
  *   - mendora_security_audit     : secrets, .env files, risky patterns (redacted)
  *   - mendora_generate_report    : bilingual (EN/FA) markdown report saved to MENDORA_HOME
+ *   - mendora_project_tree       : full workspace tree for AI agents & the desktop explorer
+ *   - mendora_read_file          : read a text file (line range, sensitive files blocked)
+ *   - mendora_search_code        : plain / regex search across project text files
+ *   - mendora_ai_review_brief    : prioritized issue list + ready-to-paste task brief for AI agents
+ *   - mendora_ai_client_config   : ready-to-copy MCP configs for OpenCode, Claude Code, Cursor, ...
  *
  * Everything is read-only with respect to the workspace. Any path argument is
  * resolved inside MENDORA_WORKSPACE (or the current working directory).
+ * The separate `--install <client>` CLI flag (and the desktop app's explicit
+ * "Install" button) is the only thing that writes client config files.
  */
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
+import { listClients, installClientConfig, buildClientConfig, stringifyConfig, CLIENT_ORDER, CLIENTS } from './mendora-clients.mjs';
 
 const execFileAsync = promisify(execFile);
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const SERVER_NAME = 'mendora';
+const SELF_PATH = fileURLToPath(import.meta.url);
 const IGNORED_DIRS = new Set([
   'node_modules', '.git', 'dist', 'build', 'out', 'release', '.next', '.nuxt',
   '.turbo', '.cache', 'coverage', '.venv', 'venv', '__pycache__', '.idea', '.vscode',
@@ -127,6 +137,15 @@ async function readText(file, limit = 512 * 1024) {
 }
 function tableRows(rows) {
   return rows.map((r) => `| ${r.join(' | ')} |`).join('\n');
+}
+function isSensitiveBase(base) {
+  const b = String(base).toLowerCase();
+  return b === '.env' || /^\.env\.(?!example|sample|template)/.test(b) || /\.(pem|key|p12|pfx|jks)$/i.test(b);
+}
+function isIgnoredPath(root, target) {
+  const rel = relPath(root, target);
+  if (!rel) return false;
+  return rel.split('/').some((seg) => IGNORED_DIRS.has(seg));
 }
 
 // ---------------------------------------------------------------------------
@@ -308,6 +327,396 @@ async function securityAudit({ path: subPath } = {}) {
   };
 }
 
+async function projectTree({ path: subPath, depth = 6, maxEntries = 3000 } = {}) {
+  const root = resolveTarget(subPath);
+  const stat = await fs.stat(root).catch(() => null);
+  if (!stat || !stat.isDirectory()) throw new Error(`Directory not found: ${root}`);
+  const maxDepth = Math.max(1, Math.min(16, Number.isFinite(depth) ? Math.floor(depth) : 6));
+  const limit = Math.max(50, Math.min(MAX_SCAN_FILES, Number.isFinite(maxEntries) ? Math.floor(maxEntries) : 3000));
+  let totalFiles = 0;
+  let totalDirectories = 0;
+  let totalSize = 0;
+  let truncated = false;
+  let depthLimited = false;
+
+  async function build(dir, level) {
+    let entries;
+    try {
+      entries = await fs.readdir(dir, { withFileTypes: true });
+    } catch {
+      return [];
+    }
+    entries = entries.filter((e) => !(e.isDirectory() && IGNORED_DIRS.has(e.name)) && e.name !== '.DS_Store');
+    entries.sort((a, b) => {
+      const ad = a.isDirectory() ? 0 : 1;
+      const bd = b.isDirectory() ? 0 : 1;
+      if (ad !== bd) return ad - bd;
+      return a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true });
+    });
+    const out = [];
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      const rel = relPath(root, full);
+      if (entry.isDirectory()) {
+        if (totalFiles + totalDirectories >= limit) {
+          truncated = true;
+          return out;
+        }
+        totalDirectories += 1;
+        const node = { name: entry.name, path: rel, type: 'dir', children: [] };
+        if (level < maxDepth) {
+          node.children = await build(full, level + 1);
+        } else {
+          try {
+            const children = await fs.readdir(full, { withFileTypes: true });
+            if (children.some((c) => !(c.isDirectory() && IGNORED_DIRS.has(c.name)) && c.name !== '.DS_Store')) depthLimited = true;
+          } catch {
+            /* ignore */
+          }
+        }
+        out.push(node);
+      } else if (entry.isFile()) {
+        if (totalFiles + totalDirectories >= limit) {
+          truncated = true;
+          return out;
+        }
+        let size = 0;
+        try {
+          size = (await fs.stat(full)).size;
+        } catch {
+          /* ignore */
+        }
+        totalFiles += 1;
+        totalSize += size;
+        out.push({ name: entry.name, path: rel, type: 'file', size });
+      }
+    }
+    return out;
+  }
+
+  const tree = await build(root, 0);
+  return {
+    root,
+    name: path.basename(root),
+    depth: maxDepth,
+    totalFiles,
+    totalDirectories,
+    totalSize,
+    truncated,
+    depthLimited,
+    tree,
+  };
+}
+
+async function readProjectFile({ file, startLine, endLine, maxBytes } = {}) {
+  if (!file || typeof file !== 'string') throw new Error('"file" is required (path relative to the workspace).');
+  const root = workspaceRoot();
+  const target = resolveTarget(file);
+  const rel = relPath(root, target);
+  if (isIgnoredPath(root, target)) throw new Error(`Refusing to read inside an ignored directory: ${rel}`);
+  if (isSensitiveBase(path.basename(target))) {
+    throw new Error(`Refusing to read sensitive file "${rel}". Use mendora_security_audit for redacted findings instead.`);
+  }
+  const stat = await fs.stat(target).catch(() => null);
+  if (!stat || !stat.isFile()) throw new Error(`File not found: ${rel}`);
+  const limit = Math.max(1024, Math.min(512 * 1024, Number.isFinite(maxBytes) ? Math.floor(maxBytes) : 128 * 1024));
+  const readLen = Math.min(stat.size, limit);
+  const buf = Buffer.alloc(readLen);
+  const fh = await fs.open(target, 'r');
+  try {
+    if (readLen > 0) await fh.read(buf, 0, readLen, 0);
+  } finally {
+    await fh.close();
+  }
+  const binary = buf.subarray(0, Math.min(buf.length, 4096)).includes(0);
+  const ext = path.extname(target).toLowerCase();
+  const language = LANG_BY_EXT[ext] || (ext ? ext.slice(1) : 'text');
+  const truncated = stat.size > limit;
+  if (binary) {
+    return {
+      file: rel,
+      size: stat.size,
+      binary: true,
+      truncated,
+      language,
+      message: 'Binary file — preview is not available.',
+    };
+  }
+  const lines = buf.toString('utf8').split(/\r?\n/);
+  let from = Number.isFinite(startLine) && startLine > 0 ? Math.floor(startLine) : 1;
+  let to = Number.isFinite(endLine) && endLine >= from ? Math.floor(endLine) : lines.length;
+  from = Math.min(from, lines.length);
+  to = Math.min(to, lines.length);
+  return {
+    file: rel,
+    size: stat.size,
+    language,
+    binary: false,
+    totalLines: truncated ? null : lines.length,
+    truncated,
+    startLine: from,
+    endLine: to,
+    content: lines.slice(from - 1, to).join('\n'),
+  };
+}
+
+async function searchCode({ query, path: subPath, regex, caseSensitive, maxResults, context } = {}) {
+  if (!query || typeof query !== 'string') throw new Error('"query" is required.');
+  const root = resolveTarget(subPath);
+  const { files } = await walk(root);
+  const limit = Math.max(1, Math.min(200, Number.isFinite(maxResults) ? Math.floor(maxResults) : 50));
+  const ctx = Math.max(0, Math.min(3, Number.isFinite(context) ? Math.floor(context) : 0));
+  let matcher;
+  if (regex) {
+    try {
+      matcher = new RegExp(query, caseSensitive ? 'g' : 'gi');
+    } catch (err) {
+      throw new Error(`Invalid regular expression: ${err.message}`);
+    }
+  } else {
+    const needle = caseSensitive ? query : query.toLowerCase();
+    matcher = { test: (line) => (caseSensitive ? line : line.toLowerCase()).includes(needle) };
+  }
+  const results = [];
+  let totalMatches = 0;
+  let filesScanned = 0;
+  let truncated = false;
+  outer: for (const file of files) {
+    if (isSensitiveBase(path.basename(file))) continue;
+    const ext = path.extname(file).toLowerCase();
+    if (!TEXT_EXTS.has(ext)) continue;
+    const text = await readText(file, 128 * 1024);
+    if (!text) continue;
+    filesScanned += 1;
+    const lines = text.split(/\r?\n/);
+    const hits = [];
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (line.length > 2000) continue;
+      let matched;
+      if (regex) {
+        matcher.lastIndex = 0;
+        matched = matcher.test(line);
+      } else {
+        matched = matcher.test(line);
+      }
+      if (!matched) continue;
+      totalMatches += 1;
+      const hit = { line: i + 1, text: line.trim().slice(0, 260) };
+      if (ctx) {
+        hit.before = lines.slice(Math.max(0, i - ctx), i).map((l) => l.slice(0, 240));
+        hit.after = lines.slice(i + 1, i + 1 + ctx).map((l) => l.slice(0, 240));
+      }
+      hits.push(hit);
+      if (totalMatches >= limit) {
+        truncated = true;
+        if (hits.length) results.push({ file: relPath(root, file), matches: hits });
+        break outer;
+      }
+    }
+    if (hits.length) results.push({ file: relPath(root, file), matches: hits });
+  }
+  return {
+    root,
+    query,
+    regex: !!regex,
+    totalMatches,
+    filesScanned,
+    truncated,
+    results,
+  };
+}
+
+const SEVERITY_ORDER = { high: 0, medium: 1, low: 2, info: 3 };
+
+function combineIssues(diag, sec, focus) {
+  const items = [];
+  if (focus !== 'security') {
+    for (const i of diag.issues || []) {
+      items.push({
+        severity: i.severity || 'info',
+        source: 'diagnostics',
+        code: i.code || 'issue',
+        message: i.message,
+        ...(i.file ? { file: i.file } : {}),
+      });
+    }
+  }
+  if (focus !== 'diagnostics') {
+    for (const f of sec.findings || []) {
+      items.push({
+        severity: f.severity || 'low',
+        source: 'security',
+        code: f.id || 'finding',
+        message: f.message,
+        ...(f.file ? { file: f.file } : {}),
+        ...(f.line ? { line: f.line } : {}),
+        ...(f.evidence ? { evidence: f.evidence } : {}),
+      });
+    }
+  }
+  return items.sort((a, b) => (SEVERITY_ORDER[a.severity] ?? 9) - (SEVERITY_ORDER[b.severity] ?? 9));
+}
+
+function buildAiBriefMarkdown(scan, diag, sec, tree, items, lang, focus, timestamp) {
+  const fa = lang === 'fa';
+  const lines = [];
+  const focusLabel = focus === 'security'
+    ? (fa ? 'امنیت' : 'security')
+    : focus === 'diagnostics'
+      ? (fa ? 'تشخیص' : 'diagnostics')
+      : (fa ? 'همه موارد' : 'everything');
+  lines.push(fa ? '# خلاصه بازبینی هوش مصنوعی مندورا' : '# Mendora AI Review Brief');
+  lines.push('');
+  lines.push(fa ? `- **تاریخ:** ${timestamp}` : `- **Date:** ${timestamp}`);
+  lines.push(fa ? `- **پروژه:** \`${scan.name}\` — \`${scan.root}\`` : `- **Project:** \`${scan.name}\` — \`${scan.root}\``);
+  lines.push(fa ? `- **تمرکز:** ${focusLabel}` : `- **Focus:** ${focusLabel}`);
+  lines.push('');
+  lines.push(fa ? '## ۱. نمای کلی پروژه' : '## 1. Project snapshot');
+  lines.push('');
+  const langs = Object.entries(scan.languages || {}).slice(0, 6).map(([k, v]) => `${k} (${v})`).join(', ') || '—';
+  lines.push(fa ? `- زبان‌ها: ${langs}` : `- Languages: ${langs}`);
+  lines.push(fa
+    ? `- فایل‌ها: ${scan.totalFiles} — خطوط: ${scan.totalLines} — حجم: ${(scan.totalBytes / 1024).toFixed(1)} KB`
+    : `- Files: ${scan.totalFiles} — Lines: ${scan.totalLines} — Size: ${(scan.totalBytes / 1024).toFixed(1)} KB`);
+  lines.push(fa
+    ? `- گیت: ${scan.isGitRepo ? 'بله' : 'خیر'} — مدیر بسته: ${scan.packageManager || 'نامشخص'}${scan.packageName ? ` — پکیج: ${scan.packageName}@${scan.packageVersion || '0.0.0'}` : ''}`
+    : `- Git repo: ${scan.isGitRepo ? 'yes' : 'no'} — Package manager: ${scan.packageManager || 'unknown'}${scan.packageName ? ` — Package: ${scan.packageName}@${scan.packageVersion || '0.0.0'}` : ''}`);
+  const scripts = Object.entries(scan.scripts || {}).slice(0, 8);
+  if (scripts.length) {
+    lines.push(fa
+      ? `- اسکریپت‌ها: ${scripts.map(([k, v]) => `\`${k}\` → \`${v}\``).join(' · ')}`
+      : `- Scripts: ${scripts.map(([k, v]) => `\`${k}\` → \`${v}\``).join(' · ')}`);
+  }
+  lines.push('');
+  lines.push(fa ? '## ۲. ساختار (خلاصه)' : '## 2. Structure (trimmed)');
+  lines.push('');
+  const treeLines = [];
+  (function flatten(nodes, level) {
+    for (const n of nodes || []) {
+      if (treeLines.length >= 120) return;
+      treeLines.push(`${'  '.repeat(level)}${n.name}${n.type === 'dir' ? '/' : ''}`);
+      if (n.type === 'dir' && n.children) flatten(n.children, level + 1);
+    }
+  })(tree.tree, 0);
+  lines.push('```text');
+  lines.push(...(treeLines.length ? treeLines : ['(empty)']));
+  if (tree.truncated || treeLines.length >= 120) lines.push('…');
+  lines.push('```');
+  lines.push('');
+  lines.push(fa ? `## ۳. مشکلات برای بررسی (${items.length})` : `## 3. Issues to review (${items.length})`);
+  lines.push('');
+  if (!items.length) {
+    lines.push(fa
+      ? 'مشکل مشخصی پیدا نشد. با این حال یک بازبینی سریع کد، پیکربندی و تست‌ها توصیه می‌شود.'
+      : 'No concrete issues were found. Still do a quick sanity review of the code, configuration and tests.');
+  } else {
+    const shown = items.slice(0, 80);
+    for (const it of shown) {
+      const loc = it.file ? ` — \`${it.file}${it.line ? ':' + it.line : ''}\`` : '';
+      lines.push(`- **[${it.severity}]** \`${it.source}:${it.code}\` — ${String(it.message).replace(/\s+/g, ' ')}${loc}`);
+    }
+    if (items.length > shown.length) {
+      lines.push(fa
+        ? `- … و ${items.length - shown.length} مورد دیگر (فهرست کامل را با \`mendora_collect_diagnostics\` و \`mendora_security_audit\` بگیر).`
+        : `- … and ${items.length - shown.length} more (call \`mendora_collect_diagnostics\` and \`mendora_security_audit\` for the full lists).`);
+    }
+  }
+  lines.push('');
+  lines.push(fa ? '## ۴. ابزارهای مندورا در اختیار تو' : '## 4. Mendora tools available to you');
+  lines.push('');
+  lines.push('- `mendora_project_tree` — full project tree (`path`, `depth`, `maxEntries`).');
+  lines.push('- `mendora_read_file` — read a text file (`file`, optional `startLine`, `endLine`, `maxBytes`). Sensitive files such as `.env` and private keys are blocked.');
+  lines.push('- `mendora_search_code` — plain or regex search across text files (`query`, `regex`, `path`, `caseSensitive`, `context`, `maxResults`).');
+  lines.push('- `mendora_collect_diagnostics` / `mendora_security_audit` — fresh issue and finding lists.');
+  lines.push('- `mendora_generate_report` — write a fresh bilingual markdown report to MENDORA_HOME/reports.');
+  lines.push('');
+  lines.push(fa ? '## ۵. وظیفه تو' : '## 5. Your task');
+  lines.push('');
+  const tasksFa = [
+    'برای هر مورد مهم، فایل مربوطه را با `mendora_read_file` یا `mendora_search_code` بررسی کن و فقط بعد از تأیید در کد آن را معتبر بدان.',
+    focus === 'security'
+      ? 'اولویت را روی یافته‌های امنیتی بگذار: علت، ریسک و راه‌حل امن هر مورد را توضیح بده.'
+      : focus === 'diagnostics'
+        ? 'اولویت را روی خطاهای نحوی، پیکربندی ناقص و نشانه‌های TODO بگذار.'
+        : 'ابتدا موارد با شدت high، سپس medium و بعد low را بررسی کن.',
+    'تغییرات را حداقلی و دقیق اعمال کن؛ ساختار پروژه و سبک کد فعلی را حفظ کن.',
+    'هرگز مقدار کامل اسرار یا محتوای فایل‌های `.env` را چاپ نکن.',
+    'در پایان تست‌ها یا اسکریپت check پروژه را اجرا کن و تغییرات را به‌صورت فهرست فایل‌ها، دلیل تغییر و موارد باقی‌مانده خلاصه کن.',
+  ];
+  const tasksEn = [
+    'Verify each significant issue in the actual source with `mendora_read_file` or `mendora_search_code` before treating it as real.',
+    focus === 'security'
+      ? 'Prioritize security findings: explain the cause, the risk and a safe fix for each one.'
+      : focus === 'diagnostics'
+        ? 'Prioritize syntax errors, broken configuration and TODO markers.'
+        : 'Start with high severity issues, then medium, then low.',
+    'Apply minimal, focused changes and follow the existing project structure and style.',
+    'Never print full secret values or the contents of `.env` files.',
+    'Run the project tests or check script at the end, then summarize changed files, what changed and why, and anything left unresolved.',
+  ];
+  (fa ? tasksFa : tasksEn).forEach((line, i) => lines.push(`${i + 1}. ${line}`));
+  lines.push('');
+  return lines.join('\n');
+}
+
+async function aiReviewBrief({ path: subPath, lang, focus } = {}) {
+  const target = subPath || undefined;
+  const useLang = lang === 'fa' || lang === 'en' ? lang : locale();
+  const useFocus = focus === 'security' || focus === 'diagnostics' ? focus : 'all';
+  const [scan, diag, sec, tree] = await Promise.all([
+    scanProject({ path: target }),
+    collectDiagnostics({ path: target }),
+    securityAudit({ path: target }),
+    projectTree({ path: target, depth: 3, maxEntries: 1200 }),
+  ]);
+  const timestamp = new Date().toISOString();
+  const items = combineIssues(diag, sec, useFocus);
+  const markdown = buildAiBriefMarkdown(scan, diag, sec, tree, items, useLang, useFocus, timestamp);
+  return {
+    generatedAt: timestamp,
+    lang: useLang,
+    focus: useFocus,
+    summary: {
+      issues: items.length,
+      high: items.filter((i) => i.severity === 'high').length,
+      medium: items.filter((i) => i.severity === 'medium').length,
+      low: items.filter((i) => i.severity === 'low').length,
+      info: items.filter((i) => i.severity === 'info').length,
+    },
+    issues: items.slice(0, 200),
+    markdown,
+  };
+}
+
+async function aiClientConfig() {
+  const root = workspaceRoot();
+  const serverPath = process.env.MENDORA_SERVER_PATH || SELF_PATH;
+  const clients = await listClients({
+    workspace: root,
+    serverPath,
+    nodePath: 'node',
+    lang: locale(),
+  });
+  return {
+    workspace: root,
+    serverPath,
+    clients: clients.map((c) => ({
+      id: c.id,
+      name: c.name,
+      scope: c.scope,
+      format: c.format,
+      installable: c.installable,
+      configPath: c.configPath,
+      note: c.note,
+      docs: c.docs,
+      configured: c.configured,
+      fileExists: c.fileExists,
+      content: c.content,
+    })),
+  };
+}
+
 function buildReportMarkdown(scan, diag, sec, lang, timestamp) {
   const fa = lang === 'fa';
   const lines = [];
@@ -424,6 +833,69 @@ const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'mendora_project_tree',
+    description: 'Return the full project tree (directories and files with sizes) for navigating or explaining the codebase. Read-only.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string', description: 'Optional sub-directory inside the workspace.' },
+        depth: { type: 'number', description: 'Maximum directory depth (1-16). Defaults to 6.' },
+        maxEntries: { type: 'number', description: 'Maximum number of tree entries (50-5000). Defaults to 3000.' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'mendora_read_file',
+    description: 'Read a text file from the workspace (optionally a line range). Binary files, .env files, private keys and ignored directories are refused. Read-only.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'File path relative to the workspace root.' },
+        startLine: { type: 'number', description: 'Optional first line to return (1-based).' },
+        endLine: { type: 'number', description: 'Optional last line to return (inclusive).' },
+        maxBytes: { type: 'number', description: 'Maximum bytes to read (1 KB - 512 KB). Defaults to 128 KB.' },
+      },
+      required: ['file'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'mendora_search_code',
+    description: 'Search project text files for a plain string or regular expression and return matching lines with optional surrounding context. Read-only.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Text or regular expression to search for.' },
+        path: { type: 'string', description: 'Optional sub-directory inside the workspace.' },
+        regex: { type: 'boolean', description: 'Treat query as a regular expression. Defaults to false.' },
+        caseSensitive: { type: 'boolean', description: 'Case-sensitive matching. Defaults to false.' },
+        context: { type: 'number', description: 'Number of surrounding context lines per match (0-3). Defaults to 0.' },
+        maxResults: { type: 'number', description: 'Maximum number of matching lines (1-200). Defaults to 50.' },
+      },
+      required: ['query'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'mendora_ai_review_brief',
+    description: 'Build an AI-ready review brief: prioritized diagnostics + security issues, a trimmed project tree, and concrete instructions for an AI coding agent. Pass the returned markdown to opencode, Claude Code, Cursor, Codex, etc. Read-only.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string', description: 'Optional sub-directory inside the workspace.' },
+        lang: { type: 'string', enum: ['en', 'fa'], description: 'Brief language. Defaults to MENDORA_LANG.' },
+        focus: { type: 'string', enum: ['all', 'security', 'diagnostics'], description: 'Which issues to include. Defaults to all.' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'mendora_ai_client_config',
+    description: 'Return ready-to-copy MCP client configs (OpenCode, Claude Code, Cursor, VS Code, Gemini CLI, Codex, Windsurf, Claude Desktop) pointing at this server. Read-only.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  },
 ];
 const PROMPTS = [
   {
@@ -434,6 +906,19 @@ const PROMPTS = [
   {
     name: 'security_review',
     description: 'Run a security audit and produce a bilingual review of the findings.',
+    arguments: [{ name: 'path', description: 'Optional sub-directory inside the workspace.', required: false }],
+  },
+  {
+    name: 'fix_issues_with_ai',
+    description: 'Hand the project issues to the AI agent: review, verify in source and fix them one by one.',
+    arguments: [
+      { name: 'path', description: 'Optional sub-directory inside the workspace.', required: false },
+      { name: 'focus', description: 'all, security or diagnostics (default: all).', required: false },
+    ],
+  },
+  {
+    name: 'explain_project',
+    description: 'Explain the project architecture, entry points and scripts using the tree and source files.',
     arguments: [{ name: 'path', description: 'Optional sub-directory inside the workspace.', required: false }],
   },
 ];
@@ -448,6 +933,16 @@ async function callTool(name, args = {}) {
       return securityAudit(args);
     case 'mendora_generate_report':
       return generateReport(args);
+    case 'mendora_project_tree':
+      return projectTree(args);
+    case 'mendora_read_file':
+      return readProjectFile(args);
+    case 'mendora_search_code':
+      return searchCode(args);
+    case 'mendora_ai_review_brief':
+      return aiReviewBrief(args);
+    case 'mendora_ai_client_config':
+      return aiClientConfig(args);
     default: {
       const err = new Error(`Unknown tool: ${name}`);
       err.code = -32602;
@@ -457,10 +952,12 @@ async function callTool(name, args = {}) {
 }
 
 async function listResources() {
-  const root = workspaceRoot();
   return {
     resources: [
       { uri: 'mendora://project/summary', name: 'Project summary', description: 'Latest scan of the current workspace.', mimeType: 'application/json' },
+      { uri: 'mendora://project/tree', name: 'Project tree', description: 'Project tree of the current workspace (ignored folders excluded).', mimeType: 'application/json' },
+      { uri: 'mendora://project/issues', name: 'Project issues', description: 'Combined diagnostics and security findings for the current workspace.', mimeType: 'application/json' },
+      { uri: 'mendora://agents/config', name: 'AI agent configs', description: 'Ready-to-copy MCP client configurations for AI coding tools.', mimeType: 'application/json' },
       { uri: 'mendora://reports/latest', name: 'Latest report', description: 'Latest generated markdown diagnostic report.', mimeType: 'text/markdown' },
     ],
   };
@@ -468,6 +965,16 @@ async function listResources() {
 async function readResource(uri) {
   if (uri === 'mendora://project/summary') {
     return { contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(await scanProject({}), null, 2) }] };
+  }
+  if (uri === 'mendora://project/tree') {
+    return { contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(await projectTree({ depth: 6 }), null, 2) }] };
+  }
+  if (uri === 'mendora://project/issues') {
+    const [diagnostics, security] = await Promise.all([collectDiagnostics({}), securityAudit({})]);
+    return { contents: [{ uri, mimeType: 'application/json', text: JSON.stringify({ diagnostics, security }, null, 2) }] };
+  }
+  if (uri === 'mendora://agents/config') {
+    return { contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(await aiClientConfig(), null, 2) }] };
   }
   if (uri === 'mendora://reports/latest') {
     const file = path.join(homeDir(), 'reports', 'latest.md');
@@ -490,6 +997,11 @@ async function handleRequest(req) {
         protocolVersion: params.protocolVersion || '2024-11-05',
         capabilities: { tools: {}, resources: {}, prompts: {} },
         serverInfo: { name: SERVER_NAME, version: VERSION },
+        instructions: [
+          'Mendora is a local, read-only project diagnostics server.',
+          'Start with mendora_ai_review_brief to get a prioritized issue list and a task brief, then use mendora_project_tree, mendora_read_file and mendora_search_code to inspect source files.',
+          'Never print secrets. .env files, private keys and ignored directories are blocked from reading.',
+        ].join(' '),
       };
     case 'ping':
       return {};
@@ -531,6 +1043,37 @@ async function handleRequest(req) {
             content: {
               type: 'text',
               text: `Run mendora_security_audit${params.arguments?.path ? ` with path "${params.arguments.path}"` : ''} and review every finding. Group by severity and recommend remediation. Never print full secret values.`,
+            },
+          }],
+        };
+      }
+      if (params.name === 'fix_issues_with_ai') {
+        const p = params.arguments?.path;
+        const focus = ['all', 'security', 'diagnostics'].includes(params.arguments?.focus) ? params.arguments.focus : 'all';
+        return {
+          description: 'Fix project issues with the help of this AI agent',
+          messages: [{
+            role: 'user',
+            content: {
+              type: 'text',
+              text: [
+                `Call mendora_ai_review_brief with focus "${focus}"${p ? ` and path "${p}"` : ''} and follow its task list.`,
+                'For each significant issue, verify it in the real source with mendora_project_tree / mendora_read_file / mendora_search_code before editing.',
+                'Then apply minimal fixes, run the project tests or check script, and summarize changed files, why each changed, and anything left unresolved.',
+                'Never print full secret values or the contents of .env files.',
+              ].join(' '),
+            },
+          }],
+        };
+      }
+      if (params.name === 'explain_project') {
+        return {
+          description: 'Explain project architecture and entry points',
+          messages: [{
+            role: 'user',
+            content: {
+              type: 'text',
+              text: `Run mendora_scan_project${params.arguments?.path ? ` with path "${params.arguments.path}"` : ''}, fetch mendora_project_tree, and read the key entry files (package.json or equivalent) with mendora_read_file. Explain the project architecture, entry points, scripts, dependencies and anything that looks risky. Answer in the language the user writes in.`,
             },
           }],
         };
@@ -584,24 +1127,110 @@ function startStdioServer() {
   process.stderr.write(`[mendora] MCP server v${VERSION} ready over STDIO (workspace: ${workspaceRoot()})\n`);
 }
 
-// CLI helper: node server/mendora-mcp.mjs --scan <dir> | --report <dir> [--lang fa]
+// CLI helper:
+//   node mendora-mcp.mjs --scan|--diagnose|--audit|--report|--tree|--brief [<dir>] [--lang en|fa]
+//   node mendora-mcp.mjs --search <dir> <query> [--regex]
+//   node mendora-mcp.mjs --clients [<dir>]
+//   node mendora-mcp.mjs --config <client> [<dir>] [--lang en|fa]
+//   node mendora-mcp.mjs --install <client> [<dir>] [--lang en|fa]
+const HELP = `Mendora MCP server v${VERSION}. Run without arguments to speak MCP over STDIO.
+
+Usage:
+  node mendora-mcp.mjs                                       start MCP server (STDIO)
+  node mendora-mcp.mjs --scan <dir>                          project scan
+  node mendora-mcp.mjs --diagnose <dir>                      diagnostics
+  node mendora-mcp.mjs --audit <dir>                         security audit
+  node mendora-mcp.mjs --report <dir> [--lang en|fa]         markdown report
+  node mendora-mcp.mjs --tree <dir> [--depth N]              project tree JSON
+  node mendora-mcp.mjs --search <dir> <query> [--regex]      search text files
+  node mendora-mcp.mjs --brief <dir> [--lang en|fa] [--focus all|security|diagnostics]
+                                                             AI review brief
+  node mendora-mcp.mjs --clients [<dir>]                     supported AI clients + status
+  node mendora-mcp.mjs --config <client> [<dir>] [--lang en|fa]
+                                                             print ready-to-copy config
+  node mendora-mcp.mjs --install <client> [<dir>] [--lang en|fa]
+                                                             merge Mendora into a project-local
+                                                             client config (opencode, claude,
+                                                             cursor, vscode, gemini)
+  clients: ${CLIENT_ORDER.join(', ')}
+`;
 const argv = process.argv.slice(2);
 if (argv.includes('--help') || argv.includes('-h')) {
-  process.stdout.write('Mendora MCP server. Run without arguments to speak MCP over STDIO.\nUsage: node mendora-mcp.mjs [--scan <dir>] [--diagnose <dir>] [--audit <dir>] [--report <dir>] [--lang en|fa]\n');
+  process.stdout.write(HELP);
 } else if (argv.length > 0) {
   const flag = argv[0];
-  const dir = argv[1] && !argv[1].startsWith('--') ? path.resolve(argv[1]) : undefined;
-  const langIdx = argv.indexOf('--lang');
-  const lang = langIdx >= 0 ? argv[langIdx + 1] : undefined;
+  const valueOf = (name) => {
+    const idx = argv.indexOf(name);
+    return idx >= 0 && argv[idx + 1] && !argv[idx + 1].startsWith('--') ? argv[idx + 1] : undefined;
+  };
+  const lang = valueOf('--lang');
+  const positional = (start) => argv.slice(start).filter((a, i, arr) => !a.startsWith('--') && !(i > 0 && arr[i - 1] === '--lang'));
+  const dirFrom = (index) => {
+    const candidate = positional(index)[0];
+    return candidate ? path.resolve(candidate) : undefined;
+  };
+  const clientOpts = (workspace) => ({
+    workspace: workspace || process.cwd(),
+    serverPath: SELF_PATH,
+    nodePath: 'node',
+    lang,
+  });
   const run = async () => {
+    if (flag === '--clients') {
+      const workspace = dirFrom(1);
+      const list = await listClients(clientOpts(workspace));
+      const out = list.map((c) => ({
+        id: c.id,
+        name: c.name,
+        scope: c.scope,
+        format: c.format,
+        installable: c.installable,
+        configPath: c.configPath,
+        configured: c.configured,
+        fileExists: c.fileExists,
+        note: c.note,
+        docs: c.docs,
+        content: c.content,
+      }));
+      process.stdout.write(JSON.stringify({ workspace: workspace || process.cwd(), clients: out }, null, 2) + '\n');
+      return;
+    }
+    if (flag === '--config' || flag === '--install') {
+      const clientId = positional(1)[0];
+      if (!clientId) throw new Error(`${flag} needs a client id. Known clients: ${CLIENT_ORDER.join(', ')}`);
+      if (!CLIENTS[clientId]) throw new Error(`Unknown client: ${clientId}. Known clients: ${CLIENT_ORDER.join(', ')}`);
+      const workspace = dirFrom(2) || process.cwd();
+      if (flag === '--config') {
+        const built = buildClientConfig(clientId, clientOpts(workspace));
+        process.stdout.write(stringifyConfig(clientId, built));
+      } else {
+        const result = await installClientConfig(clientId, clientOpts(workspace));
+        process.stdout.write(`${result.created ? 'Created' : 'Updated'} ${result.relPath} (${result.name})\n\n${result.content}`);
+      }
+      return;
+    }
+    const dir = dirFrom(1);
     process.env.MENDORA_WORKSPACE = dir || process.cwd();
     let out;
     if (flag === '--scan') out = await scanProject({});
     else if (flag === '--diagnose') out = await collectDiagnostics({});
     else if (flag === '--audit') out = await securityAudit({});
     else if (flag === '--report') out = await generateReport({ lang });
-    else throw new Error(`Unknown flag: ${flag}`);
-    process.stdout.write(JSON.stringify(out, null, 2) + '\n');
+    else if (flag === '--tree') {
+      const depth = Number(valueOf('--depth'));
+      out = await projectTree({ depth: Number.isFinite(depth) ? depth : 8 });
+    } else if (flag === '--search') {
+      const query = positional(2)[0];
+      if (!query) throw new Error('--search needs a query: --search <dir> <query>');
+      out = await searchCode({ query, regex: argv.includes('--regex') });
+    } else if (flag === '--brief') {
+      out = await aiReviewBrief({ lang, focus: valueOf('--focus') });
+    } else if (flag === '--ai-config') {
+      out = await aiClientConfig();
+    } else {
+      throw new Error(`Unknown flag: ${flag}\n\n${HELP}`);
+    }
+    process.stdout.write((typeof out === 'string' ? out : JSON.stringify(out, null, 2)) + '\n');
   };
   run().catch((err) => {
     process.stderr.write(`Error: ${err.message}\n`);

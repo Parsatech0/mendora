@@ -5,6 +5,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const { spawn } = require('node:child_process');
+const { pathToFileURL } = require('node:url');
 
 const APP_NAME = 'Mendora';
 const REPO_URL = 'https://github.com/Parsatech0/mendora';
@@ -14,15 +15,70 @@ let mainWindow = null;
 // ---------------------------------------------------------------------------
 // Paths
 // ---------------------------------------------------------------------------
-function serverScriptPath() {
+function bundledServerDir() {
   if (app.isPackaged) {
-    return path.join(process.resourcesPath, 'server', 'mendora-mcp.mjs');
+    return path.join(process.resourcesPath, 'server');
   }
-  return path.resolve(__dirname, '..', 'server', 'mendora-mcp.mjs');
+  return path.resolve(__dirname, '..', 'server');
+}
+
+function serverScriptPath() {
+  return path.join(bundledServerDir(), 'mendora-mcp.mjs');
 }
 
 function mendoraHome() {
   return path.join(os.homedir(), '.mendora');
+}
+
+function stableServerDir() {
+  return path.join(mendoraHome(), 'server');
+}
+
+/**
+ * Copy the bundled server to ~/.mendora/server so generated AI client configs
+ * point at a stable path (important for AppImage / temporary mounts) and keep
+ * working after the app is updated or closed.
+ */
+function ensureServerCopy() {
+  const src = bundledServerDir();
+  const dest = stableServerDir();
+  try {
+    fs.mkdirSync(dest, { recursive: true });
+    for (const name of ['mendora-mcp.mjs', 'mendora-clients.mjs']) {
+      const from = path.join(src, name);
+      if (fs.existsSync(from)) fs.copyFileSync(from, path.join(dest, name));
+    }
+  } catch {
+    /* non-fatal: config export still works with the bundled path */
+  }
+  return dest;
+}
+
+function appExecutable() {
+  if (process.platform === 'linux' && process.env.APPIMAGE) return process.env.APPIMAGE;
+  return process.execPath;
+}
+
+let clientsModulePromise = null;
+function clientsModule() {
+  if (!clientsModulePromise) {
+    const file = path.join(bundledServerDir(), 'mendora-clients.mjs');
+    clientsModulePromise = import(pathToFileURL(file).href);
+  }
+  return clientsModulePromise;
+}
+
+function clientOptions(mode, lang) {
+  const resolvedServer = path.join(stableServerDir(), 'mendora-mcp.mjs');
+  const serverPath = fs.existsSync(resolvedServer) ? resolvedServer : serverScriptPath();
+  return {
+    workspace: mcp.workspace,
+    serverPath,
+    nodePath: 'node',
+    lang: lang === 'fa' ? 'fa' : 'en',
+    packaged: mode !== 'node',
+    executable: appExecutable(),
+  };
 }
 
 function ensureDefaultWorkspace() {
@@ -277,6 +333,7 @@ ipcMain.handle('app:info', () => ({
   home: mendoraHome(),
   workspace: mcp.workspace,
   serverScript: serverScriptPath(),
+  stableServer: path.join(stableServerDir(), 'mendora-mcp.mjs'),
   ready: mcp.ready,
   repoUrl: REPO_URL,
 }));
@@ -316,6 +373,30 @@ ipcMain.handle('shell:openExternal', async (_event, url) => {
   throw new Error('Only https links are allowed.');
 });
 
+ipcMain.handle('shell:revealFile', async (_event, rel) => {
+  if (!rel || typeof rel !== 'string') throw new Error('Missing file path.');
+  const root = path.resolve(mcp.workspace);
+  const target = path.resolve(root, rel);
+  const relative = path.relative(root, target);
+  if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('Path is outside the workspace.');
+  if (!fs.existsSync(target)) throw new Error('File no longer exists.');
+  shell.showItemInFolder(target);
+  return true;
+});
+
+ipcMain.handle('ai:clients', async (_event, payload) => {
+  const { mode = 'app', lang = 'en' } = payload || {};
+  const lib = await clientsModule();
+  return lib.listClients(clientOptions(mode, lang));
+});
+
+ipcMain.handle('ai:install', async (_event, payload) => {
+  const { clientId, mode = 'app', lang = 'en' } = payload || {};
+  if (!clientId || typeof clientId !== 'string') throw new Error('Missing client id.');
+  const lib = await clientsModule();
+  return lib.installClientConfig(clientId, clientOptions(mode, lang));
+});
+
 // ---------------------------------------------------------------------------
 // App lifecycle
 // ---------------------------------------------------------------------------
@@ -332,6 +413,7 @@ if (!gotLock) {
 
   app.whenReady().then(async () => {
     app.setAppUserModelId('io.mendora.desktop');
+    ensureServerCopy();
     buildMenu();
     createWindow();
     try {
