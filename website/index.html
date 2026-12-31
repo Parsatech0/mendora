@@ -13,9 +13,19 @@
   <meta name="theme-color" content="#050d12" />
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="preload" href="assets/fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/vazirmatn-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('mendora-theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        if (localStorage.getItem('mendora-lang') === 'en') {
+          document.documentElement.lang = 'en';
+          document.documentElement.dir = 'ltr';
+        }
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -141,23 +151,23 @@
     <section class="stats-wrap" aria-label="Stats">
       <div class="container">
         <div class="stats-grid">
-          <div class="stat-card reveal spot glare glare-loop" style="--d:.02s">
+          <div class="stat-card reveal spot glare" style="--d:.02s">
             <div class="stat-num grad-text" data-count="9">9</div>
             <div class="stat-lbl" data-i18n="stats.tools">ابزار MCP</div>
           </div>
-          <div class="stat-card reveal spot glare glare-loop" style="--d:.07s">
+          <div class="stat-card reveal spot glare" style="--d:.07s">
             <div class="stat-num grad-text" data-count="8">8</div>
             <div class="stat-lbl" data-i18n="stats.clients">کلاینت AI آماده</div>
           </div>
-          <div class="stat-card reveal spot glare glare-loop" style="--d:.12s">
+          <div class="stat-card reveal spot glare" style="--d:.12s">
             <div class="stat-num grad-text" data-count="5">5</div>
             <div class="stat-lbl" data-i18n="stats.resources">منبع و ۴ پرامپت</div>
           </div>
-          <div class="stat-card reveal spot glare glare-loop" style="--d:.17s">
+          <div class="stat-card reveal spot glare" style="--d:.17s">
             <div class="stat-num grad-text" data-count="3">3</div>
             <div class="stat-lbl" data-i18n="stats.os">سیستم‌عامل با نصب‌کننده</div>
           </div>
-          <div class="stat-card reveal spot glare glare-loop" style="--d:.22s">
+          <div class="stat-card reveal spot glare" style="--d:.22s">
             <div class="stat-num grad-text"><span data-count="100">100</span>٪</div>
             <div class="stat-lbl" data-i18n="stats.local">محلی، بدون ارسال داده</div>
           </div>
@@ -288,7 +298,7 @@
             </div>
           </div>
 
-          <div class="code-card reveal" style="--d:.1s">
+          <div class="code-card reveal reveal-pop" style="--d:.1s">
             <div class="code-tabs" role="tablist">
               <button type="button" class="code-tab active" data-pane="pane-config" role="tab">MCP Config</button>
               <button type="button" class="code-tab" data-pane="pane-cli" role="tab">CLI</button>
@@ -567,7 +577,7 @@
     <!-- ================= Download ================= -->
     <section class="section download-section" id="download">
       <div class="container">
-        <div class="download-box reveal glare glare-loop glow-border">
+        <div class="download-box reveal reveal-pop glare glare-loop glow-border">
           <span class="section-eyebrow" data-i18n="dl.eyebrow">اپ دسکتاپ • نسخه v0.2.0</span>
           <h2 class="section-title"><span data-i18n="dl.title1">روی هر سیستمی که هستی،</span> <span class="grad-text" data-i18n="dl.title2">نصبش کن</span></h2>
           <p class="section-sub" data-i18n="dl.sub">نسخه v0.2.0 برای هر سه سیستم‌عامل سرور MCP، مرورگر کامل پروژه و اتصال به عامل‌های AI را همراه دارد؛ دانلود مستقیم یا از صفحه GitHub Releases.</p>
@@ -671,7 +681,7 @@
     <!-- ================= GitHub CTA ================= -->
     <section class="section" id="github">
       <div class="container">
-        <div class="gh-cta reveal glare glare-loop glow-border">
+        <div class="gh-cta reveal reveal-pop glare glare-loop glow-border">
           <span class="section-eyebrow" data-i18n="gh.eyebrow">متن‌باز روی گیت‌هاب</span>
           <h2><span data-i18n="gh.title1">اگر مندورا به کارت آمد،</span> <span class="grad-text" data-i18n="gh.title2">بهش ستاره بده</span></h2>
           <p data-i18n="gh.sub">ستاره و دنبال‌کردن به من کمک می‌کند پروژه را بهتر و سریع‌تر توسعه بدهم. کد کامل سایت، سرور و اپ دسکتاپ در مخزن گیت‌هاب است.</p>

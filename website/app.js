@@ -369,7 +369,17 @@
     typedGeneration: 0,
     termGeneration: 0,
     countersDone: false,
+    stars: null,
   };
+
+  const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const coarsePointer = () => !!(window.matchMedia && window.matchMedia('(hover: none)').matches);
+
+  // Filled in by initScroll / initNavPill so language changes can refresh cached geometry.
+  let scrollRefresh = null;
+  let navPillRefresh = null;
+  // Paused while the hero is scrolled out of view so the typewriter never repaints offscreen.
+  let typedVisible = true;
 
   // -------------------------------------------------------------------------
   // Toast
@@ -382,6 +392,15 @@
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function refreshStars() {
+    if (state.stars === null) return;
+    const formatted = state.stars.toLocaleString(state.lang === 'fa' ? 'fa-IR' : 'en-US');
+    const count = $('#starCount');
+    const count2 = $('#starCount2');
+    if (count) count.textContent = formatted;
+    if (count2) count2.textContent = formatted;
   }
 
   // -------------------------------------------------------------------------
@@ -413,7 +432,10 @@
     restartTyped();
     restartTerminal();
     refreshCounters();
+    refreshStars();
     recalcFaq();
+    if (scrollRefresh) scrollRefresh();
+    if (navPillRefresh) navPillRefresh();
     if (!initial) {
       try { localStorage.setItem('mendora-lang', state.lang); } catch (e) { /* ignore */ }
     }
@@ -434,6 +456,10 @@
 
     function tick() {
       if (gen !== state.typedGeneration) return;
+      if (!typedVisible || document.hidden) {
+        state.typedTimer = setTimeout(tick, 500);
+        return;
+      }
       const phrase = Array.from(phrases[pi]);
       if (!deleting) {
         ci++;
@@ -460,10 +486,17 @@
     state.typedTimer = setTimeout(tick, 450);
   }
 
+  function initTypedVisibility() {
+    const hero = $('#home');
+    if (!hero || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver((entries) => {
+      typedVisible = entries[0].isIntersecting;
+    }, { threshold: 0.02 }).observe(hero);
+  }
+
   // -------------------------------------------------------------------------
   // Terminal demo
   // -------------------------------------------------------------------------
-  let terminalStarted = false;
   function restartTerminal() {
     const body = $('#termBody');
     if (!body) return;
@@ -527,7 +560,7 @@
   function animateCounters() {
     if (state.countersDone) return;
     state.countersDone = true;
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reduceMotion();
     $$('[data-count]').forEach((el) => {
       const target = Number(el.dataset.count);
       el.dataset.animated = '1';
@@ -557,27 +590,70 @@
     const toTop = $('#toTop');
     const sections = $$('main section[id], section[id]');
     const navLinks = $$('#nav a');
+    const linkFor = new Map(navLinks.map((a) => [a.getAttribute('href'), a]));
+    let metrics = null;
+    let ticking = false;
+    let currentId = null;
+    let progressValue = -1;
 
-    function onScroll() {
-      const y = window.scrollY || document.documentElement.scrollTop;
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      if (progress) progress.style.width = Math.min(100, (y / max) * 100) + '%';
+    function update() {
+      ticking = false;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (progress) {
+        const p = Math.max(0, Math.min(1, y / metrics.max));
+        if (Math.abs(p - progressValue) > 0.0005) {
+          progressValue = p;
+          progress.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+        }
+      }
       if (header) header.classList.toggle('scrolled', y > 24);
       if (toTop) toTop.classList.toggle('show', y > 640);
 
       let current = '';
       const probe = y + window.innerHeight * 0.32;
-      for (const sec of sections) {
-        if (sec.offsetTop <= probe) current = sec.id;
+      for (let i = 0; i < sections.length; i++) {
+        if (metrics.tops[i] <= probe) current = sections[i].id;
       }
-      navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+      if (current !== currentId) {
+        const prev = currentId;
+        currentId = current;
+        if (prev && linkFor.get('#' + prev)) linkFor.get('#' + prev).classList.remove('active');
+        const active = linkFor.get('#' + current);
+        if (active) active.classList.add('active');
+        if (navPillRefresh) navPillRefresh();
+      }
     }
+
+    // Read layout once, then only transform / toggle classes while scrolling.
+    function measure() {
+      metrics = {
+        max: Math.max(1, document.documentElement.scrollHeight - window.innerHeight),
+        tops: sections.map((sec) => sec.offsetTop),
+      };
+      ticking = false;
+      update();
+    }
+
+    function onScroll() {
+      if (ticking || !metrics) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+
+    let resizeTimer = 0;
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    onScroll();
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(measure, 150);
+    }, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => measure()).catch(() => { /* ignore */ });
+    }
+    scrollRefresh = measure;
+    measure();
 
     if (toTop) {
-      toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }));
     }
   }
 
@@ -618,28 +694,55 @@
   // Tilt + spotlight cards
   // -------------------------------------------------------------------------
   function initTilt() {
-    if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
-    $$('.tilt, .spot').forEach((card) => {
+    if (coarsePointer()) return;
+    const cards = $$('.tilt, .spot');
+    if (!cards.length) return;
+    let geoVersion = 0;
+    window.addEventListener('scroll', () => { geoVersion++; }, { passive: true });
+    window.addEventListener('resize', () => { geoVersion++; }, { passive: true });
+
+    cards.forEach((card) => {
       if (card.dataset.spotInit === '1') return;
       card.dataset.spotInit = '1';
       const tilt = card.classList.contains('tilt');
-      card.addEventListener('mousemove', (e) => {
-        const r = card.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width;
-        const py = (e.clientY - r.top) / r.height;
+      let rect = null;
+      let rectVersion = -1;
+      let raf = 0;
+      let px = 0.5;
+      let py = 0.5;
+
+      function readPoint(e) {
+        if (!rect || rectVersion !== geoVersion) {
+          rect = card.getBoundingClientRect();
+          rectVersion = geoVersion;
+        }
+        px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      }
+      function apply() {
+        raf = 0;
         card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
         card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
         if (tilt) {
-          card.style.setProperty('--ry', ((px - 0.5) * 8).toFixed(2) + 'deg');
-          card.style.setProperty('--rx', ((0.5 - py) * 8).toFixed(2) + 'deg');
+          card.style.setProperty('--ry', ((px - 0.5) * 7).toFixed(2) + 'deg');
+          card.style.setProperty('--rx', ((0.5 - py) * 7).toFixed(2) + 'deg');
         }
-      });
-      if (tilt) {
-        card.addEventListener('mouseleave', () => {
+      }
+      function schedule(e) {
+        if (e.pointerType === 'touch') return;
+        readPoint(e);
+        if (!raf) raf = requestAnimationFrame(apply);
+      }
+      card.addEventListener('pointerenter', schedule);
+      card.addEventListener('pointermove', schedule);
+      card.addEventListener('pointerleave', () => {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        rect = null;
+        if (tilt) {
           card.style.setProperty('--rx', '0deg');
           card.style.setProperty('--ry', '0deg');
-        });
-      }
+        }
+      });
     });
   }
 
@@ -647,15 +750,28 @@
   // Magnetic buttons + ripple
   // -------------------------------------------------------------------------
   function initButtons() {
-    if (!(window.matchMedia && window.matchMedia('(hover: none)').matches)) {
+    if (!coarsePointer()) {
       $$('.magnetic').forEach((btn) => {
-        btn.addEventListener('mousemove', (e) => {
-          const r = btn.getBoundingClientRect();
-          const x = (e.clientX - r.left - r.width / 2) * 0.14;
-          const y = (e.clientY - r.top - r.height / 2) * 0.22;
-          btn.style.transform = `translate(${x.toFixed(1)}px, ${(y - 2).toFixed(1)}px)`;
+        let rect = null;
+        let raf = 0;
+        let tx = 0;
+        let ty = 0;
+        function apply() {
+          raf = 0;
+          btn.style.transform = 'translate(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px)';
+        }
+        btn.addEventListener('pointerenter', () => { rect = btn.getBoundingClientRect(); });
+        btn.addEventListener('pointermove', (e) => {
+          if (!rect) rect = btn.getBoundingClientRect();
+          tx = (e.clientX - rect.left - rect.width / 2) * 0.14;
+          ty = (e.clientY - rect.top - rect.height / 2) * 0.2 - 2;
+          if (!raf) raf = requestAnimationFrame(apply);
         });
-        btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+        btn.addEventListener('pointerleave', () => {
+          if (raf) { cancelAnimationFrame(raf); raf = 0; }
+          rect = null;
+          btn.style.transform = '';
+        });
       });
     }
 
@@ -663,42 +779,103 @@
       btn.addEventListener('click', (e) => {
         const r = btn.getBoundingClientRect();
         const size = Math.max(r.width, r.height);
+        // Keyboard activation reports 0,0 coordinates — centre the ripple in that case.
+        const centered = e.detail === 0 || (e.clientX === 0 && e.clientY === 0);
+        const x = centered ? r.width / 2 : e.clientX - r.left;
+        const y = centered ? r.height / 2 : e.clientY - r.top;
         const span = document.createElement('span');
         span.className = 'ripple';
         span.style.width = span.style.height = size + 'px';
-        span.style.left = (e.clientX - r.left - size / 2) + 'px';
-        span.style.top = (e.clientY - r.top - size / 2) + 'px';
-        span.style.position = 'absolute';
+        span.style.left = (x - size / 2) + 'px';
+        span.style.top = (y - size / 2) + 'px';
         btn.appendChild(span);
-        setTimeout(() => span.remove(), 700);
+        span.addEventListener('animationend', () => span.remove(), { once: true });
+        setTimeout(() => span.remove(), 900);
       });
     });
   }
 
   // -------------------------------------------------------------------------
-  // Spark burst on star buttons
+  // Click Spark — one shared canvas, idle until the next click (React Bits style)
   // -------------------------------------------------------------------------
-  function initSparkBurst() {
-    $$('#ghStarBtn, #heroStarBtn').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        for (let i = 0; i < 10; i++) {
-          const spark = document.createElement('span');
-          spark.className = 'gh-spark';
-          const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.5;
-          const dist = 46 + Math.random() * 40;
-          spark.style.left = (e.clientX) + 'px';
-          spark.style.top = (e.clientY) + 'px';
-          spark.style.position = 'fixed';
-          spark.style.zIndex = '400';
-          spark.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
-          spark.style.setProperty('--dy', (Math.sin(angle) * dist).toFixed(1) + 'px');
-          spark.style.background = i % 2 ? '#F4B740' : '#2DD4BF';
-          document.body.appendChild(spark);
-          setTimeout(() => spark.remove(), 850);
-        }
-      });
-    });
+  function initClickSpark() {
+    if (reduceMotion()) return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'click-spark';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const COLORS = ['45, 212, 191', '244, 183, 64', '154, 242, 228'];
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let sparks = [];
+    let raf = 0;
+
+    function sizeCanvas() {
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function draw(now) {
+      raf = 0;
+      ctx.clearRect(0, 0, w, h);
+      let alive = false;
+      for (const s of sparks) {
+        const t = (now - s.start) / s.dur;
+        if (t >= 1) continue;
+        alive = true;
+        const eased = 1 - Math.pow(1 - t, 3);
+        const dist = s.dist * eased;
+        const x = s.x + s.cos * dist;
+        const y = s.y + s.sin * dist;
+        const len = s.len * (1 - t);
+        ctx.globalAlpha = 1 - t;
+        ctx.strokeStyle = 'rgb(' + s.color + ')';
+        ctx.lineWidth = s.width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + s.cos * len, y + s.sin * len);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      if (alive) raf = requestAnimationFrame(draw);
+      else sparks = [];
+    }
+
+    sizeCanvas();
+    window.addEventListener('resize', () => {
+      clearTimeout(sizeCanvas.timer);
+      sizeCanvas.timer = setTimeout(sizeCanvas, 150);
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (document.hidden) return;
+      const strong = !!(e.target instanceof Element && e.target.closest('#ghStarBtn, #heroStarBtn'));
+      const count = strong ? 14 : 7;
+      const now = performance.now();
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.6;
+        sparks.push({
+          x: e.clientX, y: e.clientY, start: now,
+          dur: 380 + Math.random() * 220,
+          dist: (strong ? 30 : 20) + Math.random() * (strong ? 42 : 26),
+          len: 7 + Math.random() * 8,
+          width: 1.4 + Math.random() * 1.2,
+          color: COLORS[i % COLORS.length],
+          cos: Math.cos(angle), sin: Math.sin(angle),
+        });
+      }
+      if (sparks.length > 84) sparks.splice(0, sparks.length - 84);
+      if (!raf) raf = requestAnimationFrame(draw);
+    }, { passive: true });
   }
 
   // -------------------------------------------------------------------------
@@ -710,77 +887,94 @@
     const hero = $('#home');
     const grid = $('#heroCursorGrid');
     if (!glow && !ring && !grid) return;
-    if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const ringOn = !!ring && !reduce;
+    if (coarsePointer()) return;
+    const ringOn = !!ring && !reduceMotion();
 
     let gx = -9999;
     let gy = -9999;
     let rx = -9999;
     let ry = -9999;
     let raf = 0;
+    let shown = false;
 
     function tick() {
       raf = 0;
-      if (glow) {
-        glow.style.left = gx + 'px';
-        glow.style.top = gy + 'px';
+      if (glow) glow.style.transform = 'translate3d(' + gx.toFixed(1) + 'px, ' + gy.toFixed(1) + 'px, 0)';
+      if (!ringOn) return;
+      if (rx < -9000) { rx = gx; ry = gy; }
+      const dx = gx - rx;
+      const dy = gy - ry;
+      const far = Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2;
+      if (far) {
+        rx += dx * 0.22;
+        ry += dy * 0.22;
+      } else {
+        rx = gx;
+        ry = gy;
       }
-      if (ringOn) {
-        if (rx < -9000) { rx = gx; ry = gy; }
-        const dx = gx - rx;
-        const dy = gy - ry;
-        const far = Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2;
-        if (far) {
-          rx += dx * 0.22;
-          ry += dy * 0.22;
-        } else {
-          rx = gx;
-          ry = gy;
-        }
-        ring.style.transform = 'translate3d(' + rx.toFixed(2) + 'px, ' + ry.toFixed(2) + 'px, 0)';
-        if (far) raf = requestAnimationFrame(tick);
-      }
+      ring.style.transform = 'translate3d(' + rx.toFixed(2) + 'px, ' + ry.toFixed(2) + 'px, 0)';
+      if (far) raf = requestAnimationFrame(tick);
     }
 
-    window.addEventListener('mousemove', (e) => {
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
       gx = e.clientX;
       gy = e.clientY;
-      document.body.classList.add('has-cursor');
-      if (ringOn) document.body.classList.add('has-ring');
+      if (!shown) {
+        shown = true;
+        document.body.classList.add('has-cursor');
+        if (ringOn) {
+          document.body.classList.add('has-ring');
+          if (rx < -9000) {
+            rx = gx;
+            ry = gy;
+            ring.style.transform = 'translate3d(' + rx.toFixed(2) + 'px, ' + ry.toFixed(2) + 'px, 0)';
+          }
+        }
+      }
       if (!raf) raf = requestAnimationFrame(tick);
     }, { passive: true });
 
     if (ringOn) {
-      document.addEventListener('mouseover', (e) => {
-        const target = e.target instanceof Element ? e.target.closest('a, button, .tilt, .spot, .faq-q') : null;
+      document.addEventListener('pointerover', (e) => {
+        const target = e.target instanceof Element ? e.target.closest('a, button, .tilt, .spot, .faq-q, .code-tab') : null;
         ring.classList.toggle('is-active', !!target);
-      });
+      }, { passive: true });
       window.addEventListener('pointerdown', () => ring.classList.add('is-down'), { passive: true });
       window.addEventListener('pointerup', () => ring.classList.remove('is-down'), { passive: true });
+      window.addEventListener('pointercancel', () => ring.classList.remove('is-down'), { passive: true });
     }
 
     document.documentElement.addEventListener('mouseleave', () => {
+      shown = false;
       document.body.classList.remove('has-cursor', 'has-ring');
-      if (ringOn) ring.classList.remove('is-active');
+      rx = -9999;
+      ry = -9999;
+      if (ringOn) ring.classList.remove('is-active', 'is-down');
       if (hero) hero.classList.remove('cursor-active');
     });
 
-    // Cursor Grid inside the hero: grid lines light up around the pointer
-    if (hero && grid && !reduce) {
+    // Cursor Grid inside the hero: a pre-painted grid patch follows the pointer
+    // with a single composited transform (no mask repaint on every move).
+    if (hero && grid && !reduceMotion()) {
+      const HALF = 280;
       let hraf = 0;
       let hx = 0;
       let hy = 0;
+      let heroRect = null;
+      window.addEventListener('scroll', () => { heroRect = null; }, { passive: true });
+      window.addEventListener('resize', () => { heroRect = null; }, { passive: true });
+      hero.addEventListener('pointerenter', () => { heroRect = hero.getBoundingClientRect(); });
       hero.addEventListener('pointermove', (e) => {
-        const r = hero.getBoundingClientRect();
-        hx = e.clientX - r.left;
-        hy = e.clientY - r.top;
+        if (e.pointerType === 'touch') return;
+        if (!heroRect) heroRect = hero.getBoundingClientRect();
+        hx = e.clientX - heroRect.left;
+        hy = e.clientY - heroRect.top;
         if (hraf) return;
         hraf = requestAnimationFrame(() => {
-          hero.style.setProperty('--hx', hx.toFixed(0) + 'px');
-          hero.style.setProperty('--hy', hy.toFixed(0) + 'px');
-          hero.classList.add('cursor-active');
           hraf = 0;
+          grid.style.transform = 'translate3d(' + (hx - HALF).toFixed(1) + 'px, ' + (hy - HALF).toFixed(1) + 'px, 0)';
+          hero.classList.add('cursor-active');
         });
       });
       hero.addEventListener('pointerleave', () => hero.classList.remove('cursor-active'));
@@ -788,151 +982,149 @@
   }
 
   // -------------------------------------------------------------------------
-  // Glare Hover — light streak that sweeps with the pointer (React Bits style)
+  // Glare Hover — lightweight pointer-following light band (React Bits style).
+  // One shared rAF driver, lazy geometry and lazily created layers; nothing is
+  // painted or measured until a sweep actually runs.
   // -------------------------------------------------------------------------
   function initGlare() {
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;
+    if (reduceMotion() || coarsePointer()) return;
     const roots = $$('.glare');
     if (!roots.length) return;
 
-    const smootherstep = (t) => t * t * t * (t * (t * 6 - 15) + 10);
-    const bump = (t, center, half) => {
-      const d = Math.abs(t - center);
-      return d >= half ? 0 : smootherstep(1 - d / half);
-    };
-    const profile = (t, softness) => bump(t, 0.5, 0.06 + 0.16 * softness) + 0.32 * bump(t, 0.5, 0.5);
-    const makeGradient = (opacity, softness) => {
-      const stops = [];
-      for (let i = 0; i <= 32; i++) {
-        const t = i / 32;
-        const a = Math.round(Math.min(1, profile(t, softness) * opacity) * 1000) / 10;
-        stops.push('color-mix(in srgb, var(--glare-color) ' + a + '%, transparent) ' + (t * 100).toFixed(1) + '%');
-      }
-      return 'linear-gradient(90deg, ' + stops.join(', ') + ')';
-    };
-    const ease = (t) => (1 - Math.cos(Math.PI * t)) / 2;
-
     const ANGLE = -45;
-    const SIZE = 30;
-    const SOFTNESS = 0.6;
-    const glareBg = makeGradient(0.5, SOFTNESS);
-    const rimBg = makeGradient(0.9, SOFTNESS);
+    const ease = (t) => (1 - Math.cos(Math.PI * t)) / 2;
     const rad = (ANGLE * Math.PI) / 180;
     const ux = Math.sin(rad);
     const uy = -Math.cos(rad);
 
-    roots.forEach((root, index) => {
-      if (root.querySelector(':scope > .glare-layer')) return;
+    const entries = [];
+    const active = new Set();
+    let raf = 0;
 
+    function write(st) {
+      const tf = 'translate(-50%, -50%) rotate(' + (ANGLE - 90) + 'deg) translateX(' + st.pos.toFixed(1) + 'px)';
+      st.entry.band.style.transform = tf;
+    }
+
+    function driver(now) {
+      raf = 0;
+      active.forEach((st) => {
+        const t = Math.min(1, (now - st.start) / st.dur);
+        st.pos = st.from + (st.to - st.from) * ease(t);
+        write(st);
+        if (t >= 1) {
+          st.sweeping = false;
+          active.delete(st);
+          st.entry.layer.classList.remove('is-on');
+        }
+      });
+      if (active.size) raf = requestAnimationFrame(driver);
+    }
+
+    function ensureLayer(entry) {
+      if (entry.layer) return;
       const layer = document.createElement('span');
       layer.className = 'glare-layer';
       layer.setAttribute('aria-hidden', 'true');
-      layer.style.setProperty('--glare-bg', glareBg);
-      layer.style.setProperty('--glare-rim-bg', rimBg);
       const band = document.createElement('span');
       band.className = 'glare-band';
-      const rim = document.createElement('span');
-      rim.className = 'glare-rim';
-      const rimBand = document.createElement('span');
-      rimBand.className = 'glare-band';
-      rim.appendChild(rimBand);
       layer.appendChild(band);
-      layer.appendChild(rim);
-      root.appendChild(layer);
+      entry.root.appendChild(layer);
+      entry.layer = layer;
+      entry.band = band;
+    }
 
-      const geo = { band: 0, reach: 0 };
-      const st = { pos: -1e4, sweeping: false, from: 0, to: 0, start: 0, dur: 0, raf: 0 };
+    function measure(entry) {
+      const w = entry.root.clientWidth || 1;
+      const h = entry.root.clientHeight || 1;
+      const diagonal = Math.hypot(w, h);
+      const bandW = Math.max(18, diagonal * 0.2);
+      entry.reach = (Math.abs(w * ux) + Math.abs(h * uy)) / 2 + bandW / 2 + 2;
+      entry.band.style.width = bandW.toFixed(1) + 'px';
+      entry.band.style.height = (diagonal + bandW).toFixed(1) + 'px';
+      entry.dirty = false;
+    }
 
-      function write() {
-        const tf = 'translate(-50%, -50%) rotate(' + (ANGLE - 90) + 'deg) translateX(' + st.pos.toFixed(2) + 'px)';
-        band.style.transform = tf;
-        rimBand.style.transform = tf;
+    function sweep(entry, sign, duration) {
+      const st = entry.st;
+      ensureLayer(entry);
+      if (entry.dirty || !entry.reach) measure(entry);
+      const end = sign * entry.reach;
+      const from = st.sweeping ? st.pos : -end;
+      if (Math.abs(from - end) < 0.5) return;
+      const share = Math.abs(end - from) / (2 * entry.reach);
+      st.sweeping = true;
+      st.from = from;
+      st.to = end;
+      st.start = performance.now();
+      st.dur = Math.max(140, (duration || 620) * share);
+      entry.layer.classList.add('is-on');
+      active.add(st);
+      if (!raf) raf = requestAnimationFrame(driver);
+    }
+
+    function along(entry, e) {
+      const r = entry.root.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      return dx * ux + dy * uy;
+    }
+
+    // Shared ResizeObserver: only invalidates cached geometry (no layout reads).
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((observed) => {
+      for (const obs of observed) {
+        const entry = obs.target.__glareEntry;
+        if (entry) entry.dirty = true;
       }
+    }) : null;
 
-      function measure() {
-        const w = root.clientWidth || 1;
-        const h = root.clientHeight || 1;
-        const diagonal = Math.hypot(w, h);
-        const bandW = Math.max(8, (diagonal * SIZE) / 100);
-        const reach = (Math.abs(w * ux) + Math.abs(h * uy)) / 2 + bandW / 2 + 2;
-        geo.band = bandW;
-        geo.reach = reach;
-        const wPx = bandW.toFixed(1) + 'px';
-        const hPx = (diagonal + bandW).toFixed(1) + 'px';
-        band.style.width = rimBand.style.width = wPx;
-        band.style.height = rimBand.style.height = hPx;
-        if (!st.sweeping && Math.abs(st.pos) > reach) st.pos = st.pos > 0 ? reach : -reach;
-        write();
-      }
-
-      function frame(now) {
-        st.raf = 0;
-        if (!st.sweeping) return;
-        const t = Math.min(1, (now - st.start) / st.dur);
-        st.pos = st.from + (st.to - st.from) * ease(t);
-        write();
-        if (t < 1) {
-          st.raf = requestAnimationFrame(frame);
-        } else {
-          st.sweeping = false;
-        }
-      }
-
-      function sweep(sign, duration) {
-        if (!geo.reach) return;
-        const end = sign * geo.reach;
-        const from = (st.sweeping || Math.abs(st.pos) < geo.reach) ? st.pos : -end;
-        if (Math.abs(from - end) < 0.5) return;
-        const share = Math.abs(end - from) / (2 * geo.reach);
-        st.sweeping = true;
-        st.from = from;
-        st.to = end;
-        st.start = performance.now();
-        st.dur = Math.max(120, (duration || 650) * share);
-        if (!st.raf) st.raf = requestAnimationFrame(frame);
-      }
-
-      function along(e) {
-        const r = root.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height / 2);
-        return dx * ux + dy * uy;
-      }
-
-      root.addEventListener('pointerenter', (e) => { sweep(along(e) > 0 ? -1 : 1); });
-      root.addEventListener('pointerleave', (e) => { sweep(along(e) > 0 ? 1 : -1); });
-
-      if (typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(measure);
-        ro.observe(root);
-      } else {
-        window.addEventListener('resize', measure);
-      }
-      measure();
-
+    roots.forEach((root) => {
+      const entry = {
+        root: root, layer: null, band: null,
+        reach: 0, dirty: true,
+        st: { entry: null, pos: 0, sweeping: false, from: 0, to: 0, start: 0, dur: 0 },
+        hover: false, visible: true, loopInterval: 0, nextLoop: 0,
+      };
+      entry.st.entry = entry;
+      root.__glareEntry = entry;
       if (root.classList.contains('glare-loop')) {
-        const interval = Number(root.dataset.glareInterval) || 9000;
-        const offset = 700 + ((index * 1370) % interval);
-        let visible = true;
+        entry.loopInterval = Number(root.dataset.glareInterval) || 9000;
+        entry.nextLoop = performance.now() + 1100 + (entries.length * 1370) % entry.loopInterval;
         if ('IntersectionObserver' in window) {
-          visible = false;
-          const io = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => { visible = entry.isIntersecting; });
-          }, { threshold: 0.25 });
-          io.observe(root);
+          entry.visible = false;
+          new IntersectionObserver((items) => {
+            items.forEach((item) => { entry.visible = item.isIntersecting; });
+          }, { threshold: 0.25 }).observe(root);
         }
-        setTimeout(() => {
-          const tickLoop = () => {
-            if (visible && !document.hidden && !st.sweeping && !root.matches(':hover')) {
-              sweep(st.pos > 0 ? -1 : 1, 1100);
-            }
-          };
-          tickLoop();
-          setInterval(tickLoop, interval);
-        }, offset);
       }
+      root.addEventListener('pointerenter', (e) => {
+        entry.hover = true;
+        sweep(entry, along(entry, e) > 0 ? -1 : 1, 620);
+      });
+      root.addEventListener('pointerleave', (e) => {
+        entry.hover = false;
+        sweep(entry, along(entry, e) > 0 ? 1 : -1, 620);
+      });
+      entries.push(entry);
     });
+
+    if (ro) roots.forEach((root) => ro.observe(root));
+    else window.addEventListener('resize', () => { entries.forEach((en) => { en.dirty = true; }); }, { passive: true });
+
+    // One shared timer checks the few auto-sweeping panels; cheap when idle.
+    const loops = entries.filter((en) => en.loopInterval);
+    if (loops.length) {
+      setInterval(() => {
+        if (document.hidden) return;
+        const now = performance.now();
+        for (const entry of loops) {
+          if (now < entry.nextLoop || !entry.visible) continue;
+          if (entry.hover || entry.st.sweeping) { entry.nextLoop = now + 1500; continue; }
+          entry.nextLoop = now + entry.loopInterval;
+          sweep(entry, entry.st.pos >= 0 ? -1 : 1, 1100);
+        }
+      }, 500);
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -949,41 +1141,27 @@
   }
 
   // -------------------------------------------------------------------------
-  // Particles canvas (hero)
+  // Particles canvas (hero) — paused offscreen / in background tabs, capped
+  // at ~30fps with a small particle count so it stays cheap on every device.
   // -------------------------------------------------------------------------
   function initParticles() {
     const canvas = $('#sparkCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!ctx) return;
+    const reduce = reduceMotion();
     let w = 0;
     let h = 0;
     let dpr = 1;
     let particles = [];
-    const colors = ['rgba(45,212,191,', 'rgba(244,183,64,', 'rgba(13,138,114,'];
+    let raf = 0;
+    let lastDraw = 0;
+    let visible = true;
+    const colors = ['45,212,191', '244,183,64', '13,138,114'];
 
-    function resize() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      w = Math.max(1, rect.width);
-      h = Math.max(1, rect.height);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.max(22, Math.min(58, Math.round((w * h) / 26000)));
-      particles = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 1 + Math.random() * 2.4,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: (Math.random() - 0.5) * 0.28,
-        a: 0.25 + Math.random() * 0.5,
-        c: colors[Math.floor(Math.random() * colors.length)],
-        phase: Math.random() * Math.PI * 2,
-      }));
-    }
-
-    function draw(time) {
+    function draw(now, force) {
+      if (!force && now - lastDraw < 33) return; // ~30fps cap
+      lastDraw = now;
       ctx.clearRect(0, 0, w, h);
       for (const p of particles) {
         if (!reduce) {
@@ -994,18 +1172,75 @@
           if (p.y < -10) p.y = h + 10;
           if (p.y > h + 10) p.y = -10;
         }
-        const twinkle = 0.72 + 0.28 * Math.sin((time || 0) / 900 + p.phase);
+        const twinkle = 0.75 + 0.25 * Math.sin(now / 900 + p.phase);
+        ctx.globalAlpha = p.a * twinkle;
+        ctx.fillStyle = p.fill;
         ctx.beginPath();
-        ctx.fillStyle = p.c + (p.a * twinkle).toFixed(3) + ')';
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (!reduce) requestAnimationFrame(draw);
+      ctx.globalAlpha = 1;
+    }
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      w = Math.max(1, rect.width);
+      h = Math.max(1, rect.height);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.max(14, Math.min(34, Math.round((w * h) / 42000)));
+      particles = Array.from({ length: count }, () => {
+        const c = colors[Math.floor(Math.random() * colors.length)];
+        return {
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1 + Math.random() * 2,
+          vx: (Math.random() - 0.5) * 0.24,
+          vy: (Math.random() - 0.5) * 0.24,
+          a: 0.22 + Math.random() * 0.45,
+          fill: 'rgb(' + c + ')',
+          phase: Math.random() * Math.PI * 2,
+        };
+      });
+      draw(performance.now(), true);
+    }
+
+    function frame(now) {
+      raf = 0;
+      if (!visible || document.hidden) return;
+      draw(now, false);
+      raf = requestAnimationFrame(frame);
+    }
+    function start() {
+      if (reduce || raf || !visible || document.hidden) return;
+      raf = requestAnimationFrame(frame);
+    }
+    function stop() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
     }
 
     resize();
-    draw(0);
-    window.addEventListener('resize', () => { resize(); if (reduce) draw(0); });
+    if (!reduce) {
+      start();
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((items) => {
+          items.forEach((item) => {
+            visible = item.isIntersecting;
+            if (visible) start(); else stop();
+          });
+        }, { threshold: 0.01 }).observe(canvas);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop(); else start();
+      });
+    }
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 150);
+    }, { passive: true });
   }
 
   // -------------------------------------------------------------------------
@@ -1139,6 +1374,76 @@
   }
 
   // -------------------------------------------------------------------------
+  // Nav sliding pill — one element glides between links (Pill Nav style)
+  // -------------------------------------------------------------------------
+  function initNavPill() {
+    const nav = $('#nav');
+    if (!nav) return;
+    const links = $$('a', nav);
+    if (!links.length) return;
+    const pill = document.createElement('span');
+    pill.className = 'nav-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    nav.insertBefore(pill, nav.firstChild);
+    let hoverLink = null;
+    let raf = 0;
+    let navRect = null;
+
+    function moveTo(link) {
+      if (!link) return;
+      const r = link.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      if (!navRect) navRect = nav.getBoundingClientRect();
+      pill.style.width = r.width.toFixed(1) + 'px';
+      pill.style.height = r.height.toFixed(1) + 'px';
+      pill.style.transform = 'translate3d(' + (r.left - navRect.left).toFixed(1) + 'px, ' + (r.top - navRect.top).toFixed(1) + 'px, 0)';
+      pill.classList.add('on');
+    }
+
+    function activeLink() {
+      for (const a of links) if (a.classList.contains('active')) return a;
+      return null;
+    }
+
+    function refresh() {
+      navRect = null;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const link = hoverLink || activeLink();
+        if (link) moveTo(link);
+        else pill.classList.remove('on');
+      });
+    }
+
+    links.forEach((link) => {
+      link.addEventListener('pointerenter', () => {
+        hoverLink = link;
+        navRect = null;
+        moveTo(link);
+      });
+      link.addEventListener('focus', () => {
+        hoverLink = link;
+        navRect = null;
+        moveTo(link);
+      });
+    });
+    nav.addEventListener('pointerleave', () => {
+      hoverLink = null;
+      refresh();
+    });
+    nav.addEventListener('focusout', (e) => {
+      if (!nav.contains(e.relatedTarget)) {
+        hoverLink = null;
+        refresh();
+      }
+    });
+    window.addEventListener('resize', refresh, { passive: true });
+    navPillRefresh = refresh;
+    refresh();
+  }
+
+  // -------------------------------------------------------------------------
   // Marquee duplicate for seamless loop
   // -------------------------------------------------------------------------
   function initMarquee() {
@@ -1153,7 +1458,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // GitHub stars
+  // GitHub stars (cached in sessionStorage for 10 minutes)
   // -------------------------------------------------------------------------
   function initStars() {
     const count = $('#starCount');
@@ -1161,37 +1466,53 @@
     const badge = $('#starsBadge');
     const badge2 = $('#starsBadge2');
     if (!count) return;
+    const CACHE_KEY = 'mendora-stars-v1';
+    function show(n) {
+      state.stars = n;
+      refreshStars();
+      if (badge) badge.hidden = false;
+      if (badge2) badge2.hidden = false;
+    }
+    try {
+      const raw = sessionStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.n === 'number' && Date.now() - parsed.t < 10 * 60 * 1000) {
+          show(parsed.n);
+          return;
+        }
+      }
+    } catch (e) { /* ignore */ }
     fetch('https://api.github.com/repos/' + REPO, { headers: { Accept: 'application/vnd.github+json' } })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('GitHub API ' + r.status))))
       .then((data) => {
         const n = Number(data.stargazers_count || 0);
-        const formatted = n.toLocaleString(state.lang === 'fa' ? 'fa-IR' : 'en-US');
-        count.textContent = formatted;
-        if (count2) count2.textContent = formatted;
-        if (badge) badge.hidden = false;
-        if (badge2) badge2.hidden = false;
+        show(n);
+        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ n: n, t: Date.now() })); } catch (e) { /* ignore */ }
       })
       .catch(() => { /* offline or rate-limited: hide silently */ });
   }
 
   // -------------------------------------------------------------------------
-  // Preloader
+  // Preloader — barely visible on fast loads; never blocks the page for long.
   // -------------------------------------------------------------------------
   function initPreloader() {
     const pl = $('#preloader');
     if (!pl) return;
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion()) { pl.remove(); return; }
     let hidden = false;
     function hide() {
       if (hidden) return;
       hidden = true;
       pl.classList.add('done');
-      setTimeout(() => { pl.style.display = 'none'; }, 700);
+      setTimeout(() => { pl.style.display = 'none'; }, 400);
     }
-    if (reduce) { hide(); return; }
-    window.addEventListener('load', () => setTimeout(hide, 520));
-    setTimeout(hide, 2400);
-    terminalStarted = true;
+    if (document.readyState === 'complete') {
+      setTimeout(hide, 100);
+    } else {
+      window.addEventListener('load', () => setTimeout(hide, 100), { once: true });
+      setTimeout(hide, 900);
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -1222,11 +1543,13 @@
     if (year) year.textContent = new Date().getFullYear();
 
     applyLang(savedLang, true);
+    initTypedVisibility();
     initScroll();
+    initNavPill();
     initReveal();
     initTilt();
     initButtons();
-    initSparkBurst();
+    initClickSpark();
     initCursor();
     initGlare();
     initGlowBorder();
