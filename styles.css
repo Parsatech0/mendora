@@ -25,6 +25,10 @@
   --warn: #FBBF24;
   --danger: #F87171;
   --code-bg: #04101a;
+  --glare-color: #ffffff;
+  --glare-blend: screen;
+  --glare-strength: 1;
+  --sheen: rgba(255, 255, 255, 0.34);
   color-scheme: dark;
 }
 html[data-theme="light"] {
@@ -44,6 +48,10 @@ html[data-theme="light"] {
   --shadow: 0 34px 80px -38px rgba(11, 27, 36, 0.35);
   --grad: linear-gradient(120deg, #0D8A72 0%, #0FA68C 28%, #D99A1F 52%, #0D8A72 76%, #2DD4BF 100%);
   --code-bg: #07161f;
+  --glare-color: #0D8A72;
+  --glare-blend: multiply;
+  --glare-strength: .55;
+  --sheen: rgba(255, 255, 255, 0.78);
   color-scheme: light;
 }
 
@@ -535,9 +543,131 @@ html[lang="en"] .step-card:hover { transform: translateX(6px); }
   .section-title { letter-spacing: 0; }
 }
 
+/* ============================================================
+   Premium motion layer
+   Inspired by React Bits (Glare Hover, Electric Border, Glow
+   Cursor, Cursor Grid, Spotlight Card) and Originkit (Shiny
+   Pill, Moving Gradient Button, Cursor Ring Field)
+   ============================================================ */
+@property --eb-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+@keyframes gradientMove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+/* Glare Hover — glossy light streak that sweeps in the direction of the pointer */
+.glare { position: relative; overflow: hidden; isolation: isolate; }
+.glare-layer {
+  position: absolute; inset: 0; z-index: 2; border-radius: inherit; overflow: hidden;
+  pointer-events: none; mix-blend-mode: var(--glare-blend, screen);
+  opacity: var(--glare-strength, 1);
+}
+.glare-band {
+  position: absolute; top: 50%; left: 50%; width: 0; height: 0;
+  background: var(--glare-bg, transparent); pointer-events: none; will-change: transform;
+}
+.glare-rim {
+  position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+}
+.glare-rim .glare-band { background: var(--glare-rim-bg, transparent); }
+
+/* Electric / glow border — a travelling conic light around the frame */
+.eb-ring {
+  position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--eb-angle),
+    rgba(45, 212, 191, 0.32) 0deg,
+    var(--brand-2) 42deg,
+    rgba(244, 183, 64, 0.95) 78deg,
+    rgba(45, 212, 191, 0.28) 118deg,
+    rgba(45, 212, 191, 0.12) 195deg,
+    rgba(244, 183, 64, 0.65) 268deg,
+    rgba(45, 212, 191, 0.32) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: ebSpin 6s linear infinite;
+  opacity: .95;
+}
+html[data-theme="light"] .eb-ring { opacity: .85; }
+@keyframes ebSpin { to { --eb-angle: 360deg; } }
+
+/* Spotlight card — soft radial light that follows the pointer on non-tilting cards */
+.spot { position: relative; --mx: 50%; --my: 50%; }
+.spot::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(280px circle at var(--mx) var(--my), rgba(45, 212, 191, 0.17), transparent 65%);
+}
+.spot:hover::after { opacity: 1; }
+html[data-theme="light"] .spot::after { background: radial-gradient(280px circle at var(--mx) var(--my), rgba(13, 138, 114, 0.11), transparent 65%); }
+
+/* Cursor Grid — hero grid lines light up under the pointer */
+.hero-cursor-grid {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .55s ease;
+  --hc-line: rgba(45, 212, 191, 0.36);
+  background-image:
+    linear-gradient(var(--hc-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hc-line) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(320px circle at var(--hx, 50%) var(--hy, 50%), #000 0%, rgba(0, 0, 0, .55) 38%, transparent 72%);
+  mask-image: radial-gradient(320px circle at var(--hx, 50%) var(--hy, 50%), #000 0%, rgba(0, 0, 0, .55) 38%, transparent 72%);
+}
+.hero.cursor-active .hero-cursor-grid { opacity: 1; }
+html[data-theme="light"] .hero-cursor-grid { --hc-line: rgba(13, 138, 114, 0.34); }
+
+/* Cursor Ring — soft trailing ring that reacts to interactive elements */
+.cursor-ring {
+  position: fixed; top: 0; left: 0; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%;
+  border: 1.5px solid rgba(45, 212, 191, 0.6);
+  box-shadow: 0 0 18px rgba(45, 212, 191, 0.22), inset 0 0 10px rgba(45, 212, 191, 0.1);
+  pointer-events: none; z-index: 110; opacity: 0; will-change: transform;
+  transition: opacity .3s ease, width .25s ease, height .25s ease, margin .25s ease, border-color .25s ease, background .25s ease;
+}
+body.has-ring .cursor-ring { opacity: .9; }
+.cursor-ring.is-active {
+  width: 52px; height: 52px; margin: -26px 0 0 -26px;
+  border-color: rgba(244, 183, 64, 0.8); background: rgba(45, 212, 191, 0.07);
+}
+.cursor-ring.is-down { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+html[data-theme="light"] .cursor-ring { border-color: rgba(13, 138, 114, 0.55); box-shadow: none; }
+html[data-theme="light"] .cursor-ring.is-active { border-color: rgba(217, 154, 31, 0.85); background: rgba(13, 138, 114, 0.06); }
+
+/* Shiny Pill — a soft sheen sweeps across pills, eyebrows and the logo */
+.brand-logo, .eyebrow, .section-eyebrow { position: relative; }
+.brand-logo::after, .eyebrow::after, .section-eyebrow::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, transparent 36%, var(--sheen) 50%, transparent 64%) no-repeat;
+  background-size: 260% 100%; background-position: -25% 0;
+  animation: pillSheen 6.5s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+.brand-logo::after { animation-duration: 7.5s; animation-delay: -1.4s; }
+.section-eyebrow::after { animation-delay: -2.6s; }
+@keyframes pillSheen { 0%, 60% { background-position: -25% 0; } 90%, 100% { background-position: 125% 0; } }
+
+/* Moving Gradient Button + hover sheen (Originkit style) */
+.btn-primary {
+  background-image: linear-gradient(120deg, var(--brand) 0%, var(--brand-2) 25%, #9AF2E4 50%, var(--brand-2) 75%, var(--brand) 100%);
+  background-size: 220% 100%;
+  animation: btnFlow 7s linear infinite;
+}
+@keyframes btnFlow { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+.btn-primary::before {
+  content: ""; position: absolute; top: -30%; bottom: -30%; left: -35%; width: 38%; z-index: -1;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+  transform: translateX(-120%) skewX(-20deg); opacity: 0; pointer-events: none;
+  transition: transform .75s cubic-bezier(.3, .7, .2, 1), opacity .3s ease;
+}
+.btn-primary:hover::before { opacity: 1; transform: translateX(460%) skewX(-20deg); }
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
   .rise, .reveal { opacity: 1 !important; transform: none !important; }
   .term-line { opacity: 1; transform: none; }
+  .cursor-ring, .hero-cursor-grid, .glare-layer, .eb-ring, .spot::after { display: none !important; }
 }

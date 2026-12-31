@@ -32,6 +32,7 @@
 
   <div class="scroll-progress" id="scrollProgress"></div>
   <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
   <!-- ================= Header ================= -->
   <header class="site-header" id="siteHeader">
@@ -78,6 +79,7 @@
         <div class="blob blob-a"></div>
         <div class="blob blob-b"></div>
         <div class="blob blob-c"></div>
+        <div class="hero-cursor-grid" id="heroCursorGrid" aria-hidden="true"></div>
         <canvas id="sparkCanvas"></canvas>
       </div>
 
@@ -120,7 +122,7 @@
           <div class="sparkle sp-2" aria-hidden="true">✦</div>
           <div class="sparkle sp-3" aria-hidden="true">✦</div>
 
-          <div class="terminal" id="terminal" aria-label="Mendora MCP terminal demo">
+          <div class="terminal glow-border" id="terminal" aria-label="Mendora MCP terminal demo">
             <div class="term-bar">
               <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
               <span class="term-title">mendora-mcp — stdio</span>
@@ -139,23 +141,23 @@
     <section class="stats-wrap" aria-label="Stats">
       <div class="container">
         <div class="stats-grid">
-          <div class="stat-card reveal" style="--d:.02s">
+          <div class="stat-card reveal spot glare glare-loop" style="--d:.02s">
             <div class="stat-num grad-text" data-count="9">9</div>
             <div class="stat-lbl" data-i18n="stats.tools">ابزار MCP</div>
           </div>
-          <div class="stat-card reveal" style="--d:.07s">
+          <div class="stat-card reveal spot glare glare-loop" style="--d:.07s">
             <div class="stat-num grad-text" data-count="8">8</div>
             <div class="stat-lbl" data-i18n="stats.clients">کلاینت AI آماده</div>
           </div>
-          <div class="stat-card reveal" style="--d:.12s">
+          <div class="stat-card reveal spot glare glare-loop" style="--d:.12s">
             <div class="stat-num grad-text" data-count="5">5</div>
             <div class="stat-lbl" data-i18n="stats.resources">منبع و ۴ پرامپت</div>
           </div>
-          <div class="stat-card reveal" style="--d:.17s">
+          <div class="stat-card reveal spot glare glare-loop" style="--d:.17s">
             <div class="stat-num grad-text" data-count="3">3</div>
             <div class="stat-lbl" data-i18n="stats.os">سیستم‌عامل با نصب‌کننده</div>
           </div>
-          <div class="stat-card reveal" style="--d:.22s">
+          <div class="stat-card reveal spot glare glare-loop" style="--d:.22s">
             <div class="stat-num grad-text"><span data-count="100">100</span>٪</div>
             <div class="stat-lbl" data-i18n="stats.local">محلی، بدون ارسال داده</div>
           </div>
@@ -200,42 +202,42 @@
         </div>
 
         <div class="features-grid">
-          <article class="feature-card reveal tilt" style="--d:.02s">
+          <article class="feature-card reveal tilt glare" style="--d:.02s">
             <div class="feature-ico">🔌</div>
             <h3 data-i18n="feature1.title">بومی MCP</h3>
             <p data-i18n="feature1.desc">۹ ابزار، ۵ منبع و ۴ پرامپت روی STDIO. در OpenCode، Claude Code، Cursor، VS Code، Gemini CLI و هر کلاینت MCP دیگری کار می‌کند.</p>
             <span class="feature-tag">STDIO · JSON-RPC</span>
           </article>
 
-          <article class="feature-card reveal tilt" style="--d:.08s">
+          <article class="feature-card reveal tilt glare" style="--d:.08s">
             <div class="feature-ico">🛡️</div>
             <h3 data-i18n="feature2.title">فقط‌خواندنی و امن</h3>
             <p data-i18n="feature2.desc">سرور هیچ فایلی از پروژه را تغییر نمی‌دهد. همه مسیرها به فضای کاری محدودند و شواهد اسرار پیش از نمایش پاک‌سازی می‌شوند.</p>
             <span class="feature-tag">READ-ONLY</span>
           </article>
 
-          <article class="feature-card reveal tilt" style="--d:.14s">
+          <article class="feature-card reveal tilt glare" style="--d:.14s">
             <div class="feature-ico">⚡</div>
             <h3 data-i18n="feature3.title">بدون هیچ وابستگی</h3>
             <p data-i18n="feature3.desc">دو فایل Node.js خالص؛ نه npm install، نه بیلد سنگین. کافی است node را اجرا کنید و سرور بالا می‌آید.</p>
             <span class="feature-tag">node server/mendora-mcp.mjs</span>
           </article>
 
-          <article class="feature-card reveal tilt" style="--d:.2s">
+          <article class="feature-card reveal tilt glare" style="--d:.2s">
             <div class="feature-ico">🌐</div>
             <h3 data-i18n="feature4.title">دوزبانه واقعی EN / FA</h3>
             <p data-i18n="feature4.desc">گزارش‌ها، پرامپت‌ها، خروجی‌ها و رابط کاربری همگی به انگلیسی و فارسی با پشتیبانی کامل RTL هستند.</p>
             <span class="feature-tag">EN · FA · RTL</span>
           </article>
 
-          <article class="feature-card reveal tilt" style="--d:.26s">
+          <article class="feature-card reveal tilt glare" style="--d:.26s">
             <div class="feature-ico">🔎</div>
             <h3 data-i18n="feature5.title">ممیزی امنیتی</h3>
             <p data-i18n="feature5.desc">کشف کلیدها و توکن‌های هاردکدشده، فایل‌های env. و کلید، و الگوهای پرخطر مثل eval و new Function — همراه با گزارش پاک‌سازی‌شده.</p>
             <span class="feature-tag">SECRETS · .env · eval</span>
           </article>
 
-          <article class="feature-card reveal tilt" style="--d:.32s">
+          <article class="feature-card reveal tilt glare" style="--d:.32s">
             <div class="feature-ico">💻</div>
             <h3 data-i18n="feature6.title">اپ دسکتاپ سه‌سیستم‌عاملی</h3>
             <p data-i18n="feature6.desc">نصب‌کننده ویندوز (exe.)، مک (dmg.) و لینوکس (AppImage / deb / rpm) با مرورگر کامل پروژه، پیش‌نمایش کد، کپی پرامپت AI و کانفیگ آمادهٔ کلاینت‌ها.</p>
@@ -256,28 +258,28 @@
 
         <div class="how-wrap">
           <div class="steps">
-            <div class="step-card reveal" style="--d:.02s">
+            <div class="step-card reveal spot" style="--d:.02s">
               <div class="step-num">۱</div>
               <div class="step-body">
                 <h3 data-i18n="step1.title">پوشه پروژه را بده</h3>
                 <p data-i18n="step1.desc">در اپ دسکتاپ پوشه را انتخاب کن یا در کلاینت MCP متغیر <code>MENDORA_WORKSPACE</code> را تنظیم کن.</p>
               </div>
             </div>
-            <div class="step-card reveal" style="--d:.08s">
+            <div class="step-card reveal spot" style="--d:.08s">
               <div class="step-num">۲</div>
               <div class="step-body">
                 <h3 data-i18n="step2.title">اسکن و تشخیص</h3>
                 <p data-i18n="step2.desc">زبان‌ها، فایل‌ها، خطوط، وضعیت گیت، اسکریپت‌ها، اعتبار <code>package.json</code>، خطاهای نحوی JS و نشانه‌های TODO پیدا می‌شوند.</p>
               </div>
             </div>
-            <div class="step-card reveal" style="--d:.14s">
+            <div class="step-card reveal spot" style="--d:.14s">
               <div class="step-num">۳</div>
               <div class="step-body">
                 <h3 data-i18n="step3.title">ممیزی امنیتی</h3>
                 <p data-i18n="step3.desc">کلیدها و توکن‌های هاردکدشده، فایل‌های <code>.env</code> و کلید، و الگوهای پرخطر مثل <code>eval</code> با شدت مشخص گزارش می‌شوند.</p>
               </div>
             </div>
-            <div class="step-card reveal" style="--d:.2s">
+            <div class="step-card reveal spot" style="--d:.2s">
               <div class="step-num">۴</div>
               <div class="step-body">
                 <h3 data-i18n="step4.title">گزارش و خلاصه برای AI</h3>
@@ -437,42 +439,42 @@
         </div>
 
         <div class="agent-grid">
-          <article class="agent-card reveal tilt" style="--d:.02s">
+          <article class="agent-card reveal tilt glare" style="--d:.02s">
             <div class="agent-top"><span class="agent-ico">◆</span><span class="agent-badge" data-i18n="agents.projectBadge">کانفیگ پروژه</span></div>
             <h3>OpenCode</h3>
             <p data-i18n="agents.opencode">دستور <code>--install opencode .</code> ورودی مندورا را داخل <code>opencode.json</code> پروژه ادغام می‌کند.</p>
           </article>
-          <article class="agent-card reveal tilt" style="--d:.05s">
+          <article class="agent-card reveal tilt glare" style="--d:.05s">
             <div class="agent-top"><span class="agent-ico">✱</span><span class="agent-badge" data-i18n="agents.projectBadge">کانفیگ پروژه</span></div>
             <h3>Claude Code</h3>
             <p data-i18n="agents.claude">فایل <code>.mcp.json</code> پروژه با دستور <code>--install claude .</code> ساخته یا به‌روز می‌شود.</p>
           </article>
-          <article class="agent-card reveal tilt" style="--d:.08s">
+          <article class="agent-card reveal tilt glare" style="--d:.08s">
             <div class="agent-top"><span class="agent-ico">▲</span><span class="agent-badge" data-i18n="agents.projectBadge">کانفیگ پروژه</span></div>
             <h3>Cursor</h3>
             <p data-i18n="agents.cursor">ورودی مندورا در <code>.cursor/mcp.json</code> پروژه ادغام می‌شود؛ تنظیمات قبلی حفظ می‌شوند.</p>
           </article>
-          <article class="agent-card reveal tilt" style="--d:.11s">
+          <article class="agent-card reveal tilt glare" style="--d:.11s">
             <div class="agent-top"><span class="agent-ico">⬡</span><span class="agent-badge" data-i18n="agents.projectBadge">کانفیگ پروژه</span></div>
             <h3>VS Code (Copilot)</h3>
             <p data-i18n="agents.vscode">فایل <code>.vscode/mcp.json</code> با ساختار <code>servers</code> مخصوص VS Code نوشته می‌شود.</p>
           </article>
-          <article class="agent-card reveal tilt" style="--d:.14s">
+          <article class="agent-card reveal tilt glare" style="--d:.14s">
             <div class="agent-top"><span class="agent-ico">✦</span><span class="agent-badge" data-i18n="agents.projectBadge">کانفیگ پروژه</span></div>
             <h3>Gemini CLI</h3>
             <p data-i18n="agents.gemini">ورودی مندورا در <code>.gemini/settings.json</code> پروژه قرار می‌گیرد.</p>
           </article>
-          <article class="agent-card reveal tilt" style="--d:.17s">
+          <article class="agent-card reveal tilt glare" style="--d:.17s">
             <div class="agent-top"><span class="agent-ico">❯</span><span class="agent-badge amber" data-i18n="agents.globalBadge">کانفیگ سراسری</span></div>
             <h3>Codex CLI</h3>
             <p data-i18n="agents.codex">قطعهٔ <code>[mcp_servers.mendora]</code> را در <code>~/.codex/config.toml</code> بچسبان.</p>
           </article>
-          <article class="agent-card reveal tilt" style="--d:.2s">
+          <article class="agent-card reveal tilt glare" style="--d:.2s">
             <div class="agent-top"><span class="agent-ico">≋</span><span class="agent-badge amber" data-i18n="agents.globalBadge">کانفیگ سراسری</span></div>
             <h3>Windsurf</h3>
             <p data-i18n="agents.windsurf">فایل <code>~/.codeium/windsurf/mcp_config.json</code> را با قطعهٔ آماده به‌روز کن.</p>
           </article>
-          <article class="agent-card reveal tilt" style="--d:.23s">
+          <article class="agent-card reveal tilt glare" style="--d:.23s">
             <div class="agent-top"><span class="agent-ico">✳</span><span class="agent-badge amber" data-i18n="agents.globalBadge">کانفیگ سراسری</span></div>
             <h3>Claude Desktop</h3>
             <p data-i18n="agents.claudeDesktop">قطعهٔ <code>claude_desktop_config.json</code> را کپی کن و بعد از ری‌استارت اپ استفاده کن.</p>
@@ -480,22 +482,22 @@
         </div>
 
         <div class="agents-flow">
-          <div class="agents-flow-card reveal" style="--d:.02s">
+          <div class="agents-flow-card reveal spot glare" style="--d:.02s">
             <span class="agents-flow-ico">⌕</span>
             <h4 data-i18n="agents.flow1.title">۱. اسکن و ممیزی</h4>
             <p data-i18n="agents.flow1.desc">عامل AI با <code>mendora_collect_diagnostics</code> و <code>mendora_security_audit</code> فهرست واقعی مشکلات را می‌گیرد.</p>
           </div>
-          <div class="agents-flow-card reveal" style="--d:.08s">
+          <div class="agents-flow-card reveal spot glare" style="--d:.08s">
             <span class="agents-flow-ico">✦</span>
             <h4 data-i18n="agents.flow2.title">۲. خلاصه بازبینی آماده</h4>
             <p data-i18n="agents.flow2.desc"><code>mendora_ai_review_brief</code> یک تسک‌لیست اولویت‌دار مارک‌داون به زبان تو می‌سازد؛ آمادهٔ کپی در چت عامل.</p>
           </div>
-          <div class="agents-flow-card reveal" style="--d:.14s">
+          <div class="agents-flow-card reveal spot glare" style="--d:.14s">
             <span class="agents-flow-ico">▦</span>
             <h4 data-i18n="agents.flow3.title">۳. خواندن کد و رفع مشکل</h4>
             <p data-i18n="agents.flow3.desc">عامل با <code>mendora_project_tree</code>، <code>mendora_read_file</code> و <code>mendora_search_code</code> کد را می‌بیند و اصلاح می‌کند.</p>
           </div>
-          <div class="agents-flow-card reveal" style="--d:.2s">
+          <div class="agents-flow-card reveal spot glare" style="--d:.2s">
             <span class="agents-flow-ico">⛨</span>
             <h4 data-i18n="agents.flow4.title">۴. امنیت در جای اول</h4>
             <p data-i18n="agents.flow4.desc">خواندن <code>.env</code>، فایل‌های کلید و پوشه‌های حساس همیشه مسدود است؛ شواهد اسرار هم پاک‌سازی می‌شوند.</p>
@@ -526,7 +528,7 @@
 <span class="c"># 4) produce a prioritized review brief for your agent</span>
 <span class="f">node</span> server/mendora-mcp.mjs <span class="k">--brief</span> . <span class="k">--lang</span> fa</pre>
           </div>
-          <div class="agents-side reveal" style="--d:.08s">
+          <div class="agents-side reveal glare glare-loop glow-border" style="--d:.08s">
             <h3 data-i18n="agents.side.title">یا فقط از اپ دسکتاپ استفاده کن</h3>
             <p data-i18n="agents.side.desc">تب <b>«اتصال به AI»</b> در اپ دسکتاپ همین کانفیگ‌ها را برای هر ۸ کلاینت نشان می‌دهد؛ با یک کلیک کپی یا داخل پروژه نصب می‌کند و وضعیت پیکربندی هر کلاینت را هم نشان می‌دهد. حالت «اپ مندورا» حتی به Node.js هم نیاز ندارد.</p>
             <ul class="agents-side-list">
@@ -565,13 +567,13 @@
     <!-- ================= Download ================= -->
     <section class="section download-section" id="download">
       <div class="container">
-        <div class="download-box reveal">
+        <div class="download-box reveal glare glare-loop glow-border">
           <span class="section-eyebrow" data-i18n="dl.eyebrow">اپ دسکتاپ • نسخه v0.2.0</span>
           <h2 class="section-title"><span data-i18n="dl.title1">روی هر سیستمی که هستی،</span> <span class="grad-text" data-i18n="dl.title2">نصبش کن</span></h2>
           <p class="section-sub" data-i18n="dl.sub">نسخه v0.2.0 برای هر سه سیستم‌عامل سرور MCP، مرورگر کامل پروژه و اتصال به عامل‌های AI را همراه دارد؛ دانلود مستقیم یا از صفحه GitHub Releases.</p>
 
           <div class="os-grid">
-            <div class="os-card reveal" data-os="win" style="--d:.04s">
+            <div class="os-card reveal spot glare" data-os="win" style="--d:.04s">
               <span class="badge badge-green os-badge" data-i18n="dl.yourOs" hidden>سیستم شما</span>
               <div class="os-head">
                 <div class="os-ico">
@@ -587,7 +589,7 @@
               <p class="dl-alt" data-i18n-html="dl.win.alt">ZIP پرتابل: <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-win-x64.zip" target="_blank" rel="noopener">Mendora-0.2.0-win-x64.zip</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">صفحه Releases</a></p>
             </div>
 
-            <div class="os-card reveal" data-os="mac" style="--d:.1s">
+            <div class="os-card reveal spot glare" data-os="mac" style="--d:.1s">
               <span class="badge badge-green os-badge" data-i18n="dl.yourOs" hidden>سیستم شما</span>
               <div class="os-head">
                 <div class="os-ico">
@@ -603,7 +605,7 @@
               <p class="dl-alt" data-i18n-html="dl.mac.alt">Intel: <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-mac-x64.dmg" target="_blank" rel="noopener">DMG (x64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-mac-arm64.zip" target="_blank" rel="noopener">ZIP (arm64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/download/v0.2.0/Mendora-0.2.0-mac-x64.zip" target="_blank" rel="noopener">ZIP (x64)</a> · <a href="https://github.com/Parsatech0/mendora/releases/latest" target="_blank" rel="noopener">صفحه Releases</a></p>
             </div>
 
-            <div class="os-card reveal" data-os="linux" style="--d:.16s">
+            <div class="os-card reveal spot glare" data-os="linux" style="--d:.16s">
               <span class="badge badge-green os-badge" data-i18n="dl.yourOs" hidden>سیستم شما</span>
               <div class="os-head">
                 <div class="os-ico">
@@ -669,7 +671,7 @@
     <!-- ================= GitHub CTA ================= -->
     <section class="section" id="github">
       <div class="container">
-        <div class="gh-cta reveal">
+        <div class="gh-cta reveal glare glare-loop glow-border">
           <span class="section-eyebrow" data-i18n="gh.eyebrow">متن‌باز روی گیت‌هاب</span>
           <h2><span data-i18n="gh.title1">اگر مندورا به کارت آمد،</span> <span class="grad-text" data-i18n="gh.title2">بهش ستاره بده</span></h2>
           <p data-i18n="gh.sub">ستاره و دنبال‌کردن به من کمک می‌کند پروژه را بهتر و سریع‌تر توسعه بدهم. کد کامل سایت، سرور و اپ دسکتاپ در مخزن گیت‌هاب است.</p>

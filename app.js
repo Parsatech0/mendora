@@ -619,20 +619,27 @@
   // -------------------------------------------------------------------------
   function initTilt() {
     if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
-    $$('.tilt').forEach((card) => {
+    $$('.tilt, .spot').forEach((card) => {
+      if (card.dataset.spotInit === '1') return;
+      card.dataset.spotInit = '1';
+      const tilt = card.classList.contains('tilt');
       card.addEventListener('mousemove', (e) => {
         const r = card.getBoundingClientRect();
         const px = (e.clientX - r.left) / r.width;
         const py = (e.clientY - r.top) / r.height;
         card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
         card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-        card.style.setProperty('--ry', ((px - 0.5) * 8).toFixed(2) + 'deg');
-        card.style.setProperty('--rx', ((0.5 - py) * 8).toFixed(2) + 'deg');
+        if (tilt) {
+          card.style.setProperty('--ry', ((px - 0.5) * 8).toFixed(2) + 'deg');
+          card.style.setProperty('--rx', ((0.5 - py) * 8).toFixed(2) + 'deg');
+        }
       });
-      card.addEventListener('mouseleave', () => {
-        card.style.setProperty('--rx', '0deg');
-        card.style.setProperty('--ry', '0deg');
-      });
+      if (tilt) {
+        card.addEventListener('mouseleave', () => {
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+        });
+      }
     });
   }
 
@@ -695,25 +702,249 @@
   }
 
   // -------------------------------------------------------------------------
-  // Cursor glow
+  // Cursor glow + trailing ring + hero cursor grid
   // -------------------------------------------------------------------------
   function initCursor() {
     const glow = $('#cursorGlow');
-    if (!glow) return;
+    const ring = $('#cursorRing');
+    const hero = $('#home');
+    const grid = $('#heroCursorGrid');
+    if (!glow && !ring && !grid) return;
     if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
-    let raf = null;
-    let mx = 0;
-    let my = 0;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ringOn = !!ring && !reduce;
+
+    let gx = -9999;
+    let gy = -9999;
+    let rx = -9999;
+    let ry = -9999;
+    let raf = 0;
+
+    function tick() {
+      raf = 0;
+      if (glow) {
+        glow.style.left = gx + 'px';
+        glow.style.top = gy + 'px';
+      }
+      if (ringOn) {
+        if (rx < -9000) { rx = gx; ry = gy; }
+        const dx = gx - rx;
+        const dy = gy - ry;
+        const far = Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2;
+        if (far) {
+          rx += dx * 0.22;
+          ry += dy * 0.22;
+        } else {
+          rx = gx;
+          ry = gy;
+        }
+        ring.style.transform = 'translate3d(' + rx.toFixed(2) + 'px, ' + ry.toFixed(2) + 'px, 0)';
+        if (far) raf = requestAnimationFrame(tick);
+      }
+    }
+
     window.addEventListener('mousemove', (e) => {
-      mx = e.clientX;
-      my = e.clientY;
+      gx = e.clientX;
+      gy = e.clientY;
       document.body.classList.add('has-cursor');
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        glow.style.left = mx + 'px';
-        glow.style.top = my + 'px';
-        raf = null;
+      if (ringOn) document.body.classList.add('has-ring');
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: true });
+
+    if (ringOn) {
+      document.addEventListener('mouseover', (e) => {
+        const target = e.target instanceof Element ? e.target.closest('a, button, .tilt, .spot, .faq-q') : null;
+        ring.classList.toggle('is-active', !!target);
       });
+      window.addEventListener('pointerdown', () => ring.classList.add('is-down'), { passive: true });
+      window.addEventListener('pointerup', () => ring.classList.remove('is-down'), { passive: true });
+    }
+
+    document.documentElement.addEventListener('mouseleave', () => {
+      document.body.classList.remove('has-cursor', 'has-ring');
+      if (ringOn) ring.classList.remove('is-active');
+      if (hero) hero.classList.remove('cursor-active');
+    });
+
+    // Cursor Grid inside the hero: grid lines light up around the pointer
+    if (hero && grid && !reduce) {
+      let hraf = 0;
+      let hx = 0;
+      let hy = 0;
+      hero.addEventListener('pointermove', (e) => {
+        const r = hero.getBoundingClientRect();
+        hx = e.clientX - r.left;
+        hy = e.clientY - r.top;
+        if (hraf) return;
+        hraf = requestAnimationFrame(() => {
+          hero.style.setProperty('--hx', hx.toFixed(0) + 'px');
+          hero.style.setProperty('--hy', hy.toFixed(0) + 'px');
+          hero.classList.add('cursor-active');
+          hraf = 0;
+        });
+      });
+      hero.addEventListener('pointerleave', () => hero.classList.remove('cursor-active'));
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Glare Hover — light streak that sweeps with the pointer (React Bits style)
+  // -------------------------------------------------------------------------
+  function initGlare() {
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    const roots = $$('.glare');
+    if (!roots.length) return;
+
+    const smootherstep = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+    const bump = (t, center, half) => {
+      const d = Math.abs(t - center);
+      return d >= half ? 0 : smootherstep(1 - d / half);
+    };
+    const profile = (t, softness) => bump(t, 0.5, 0.06 + 0.16 * softness) + 0.32 * bump(t, 0.5, 0.5);
+    const makeGradient = (opacity, softness) => {
+      const stops = [];
+      for (let i = 0; i <= 32; i++) {
+        const t = i / 32;
+        const a = Math.round(Math.min(1, profile(t, softness) * opacity) * 1000) / 10;
+        stops.push('color-mix(in srgb, var(--glare-color) ' + a + '%, transparent) ' + (t * 100).toFixed(1) + '%');
+      }
+      return 'linear-gradient(90deg, ' + stops.join(', ') + ')';
+    };
+    const ease = (t) => (1 - Math.cos(Math.PI * t)) / 2;
+
+    const ANGLE = -45;
+    const SIZE = 30;
+    const SOFTNESS = 0.6;
+    const glareBg = makeGradient(0.5, SOFTNESS);
+    const rimBg = makeGradient(0.9, SOFTNESS);
+    const rad = (ANGLE * Math.PI) / 180;
+    const ux = Math.sin(rad);
+    const uy = -Math.cos(rad);
+
+    roots.forEach((root, index) => {
+      if (root.querySelector(':scope > .glare-layer')) return;
+
+      const layer = document.createElement('span');
+      layer.className = 'glare-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.style.setProperty('--glare-bg', glareBg);
+      layer.style.setProperty('--glare-rim-bg', rimBg);
+      const band = document.createElement('span');
+      band.className = 'glare-band';
+      const rim = document.createElement('span');
+      rim.className = 'glare-rim';
+      const rimBand = document.createElement('span');
+      rimBand.className = 'glare-band';
+      rim.appendChild(rimBand);
+      layer.appendChild(band);
+      layer.appendChild(rim);
+      root.appendChild(layer);
+
+      const geo = { band: 0, reach: 0 };
+      const st = { pos: -1e4, sweeping: false, from: 0, to: 0, start: 0, dur: 0, raf: 0 };
+
+      function write() {
+        const tf = 'translate(-50%, -50%) rotate(' + (ANGLE - 90) + 'deg) translateX(' + st.pos.toFixed(2) + 'px)';
+        band.style.transform = tf;
+        rimBand.style.transform = tf;
+      }
+
+      function measure() {
+        const w = root.clientWidth || 1;
+        const h = root.clientHeight || 1;
+        const diagonal = Math.hypot(w, h);
+        const bandW = Math.max(8, (diagonal * SIZE) / 100);
+        const reach = (Math.abs(w * ux) + Math.abs(h * uy)) / 2 + bandW / 2 + 2;
+        geo.band = bandW;
+        geo.reach = reach;
+        const wPx = bandW.toFixed(1) + 'px';
+        const hPx = (diagonal + bandW).toFixed(1) + 'px';
+        band.style.width = rimBand.style.width = wPx;
+        band.style.height = rimBand.style.height = hPx;
+        if (!st.sweeping && Math.abs(st.pos) > reach) st.pos = st.pos > 0 ? reach : -reach;
+        write();
+      }
+
+      function frame(now) {
+        st.raf = 0;
+        if (!st.sweeping) return;
+        const t = Math.min(1, (now - st.start) / st.dur);
+        st.pos = st.from + (st.to - st.from) * ease(t);
+        write();
+        if (t < 1) {
+          st.raf = requestAnimationFrame(frame);
+        } else {
+          st.sweeping = false;
+        }
+      }
+
+      function sweep(sign, duration) {
+        if (!geo.reach) return;
+        const end = sign * geo.reach;
+        const from = (st.sweeping || Math.abs(st.pos) < geo.reach) ? st.pos : -end;
+        if (Math.abs(from - end) < 0.5) return;
+        const share = Math.abs(end - from) / (2 * geo.reach);
+        st.sweeping = true;
+        st.from = from;
+        st.to = end;
+        st.start = performance.now();
+        st.dur = Math.max(120, (duration || 650) * share);
+        if (!st.raf) st.raf = requestAnimationFrame(frame);
+      }
+
+      function along(e) {
+        const r = root.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        return dx * ux + dy * uy;
+      }
+
+      root.addEventListener('pointerenter', (e) => { sweep(along(e) > 0 ? -1 : 1); });
+      root.addEventListener('pointerleave', (e) => { sweep(along(e) > 0 ? 1 : -1); });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(measure);
+        ro.observe(root);
+      } else {
+        window.addEventListener('resize', measure);
+      }
+      measure();
+
+      if (root.classList.contains('glare-loop')) {
+        const interval = Number(root.dataset.glareInterval) || 9000;
+        const offset = 700 + ((index * 1370) % interval);
+        let visible = true;
+        if ('IntersectionObserver' in window) {
+          visible = false;
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => { visible = entry.isIntersecting; });
+          }, { threshold: 0.25 });
+          io.observe(root);
+        }
+        setTimeout(() => {
+          const tickLoop = () => {
+            if (visible && !document.hidden && !st.sweeping && !root.matches(':hover')) {
+              sweep(st.pos > 0 ? -1 : 1, 1100);
+            }
+          };
+          tickLoop();
+          setInterval(tickLoop, interval);
+        }, offset);
+      }
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Glow border rings (Electric Border style)
+  // -------------------------------------------------------------------------
+  function initGlowBorder() {
+    $$('.glow-border').forEach((el) => {
+      if ($(':scope > .eb-ring', el)) return;
+      const ring = document.createElement('span');
+      ring.className = 'eb-ring';
+      ring.setAttribute('aria-hidden', 'true');
+      el.appendChild(ring);
     });
   }
 
@@ -997,6 +1228,8 @@
     initButtons();
     initSparkBurst();
     initCursor();
+    initGlare();
+    initGlowBorder();
     initParticles();
     initCode();
     initFaq();
